@@ -119,6 +119,7 @@
     "react-router-dom": "^7.14.2"
   },
   "resolutions": {
-    "tar": "^7.5.16"
+    "tar": "^7.5.16",
+    "@tiptap/core": "3.22.5"
   }
 }
