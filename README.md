@@ -93,9 +93,35 @@ neighbors' names from `md` up and truncate long ones; below that they show only 
 | Prop            | Default | Effect                                                              |
 | --------------- | ------- | ------------------------------------------------------------------- |
 | `colorByStatus` | `false` | tints each button with the pass status of the participant it leads to |
+| `compact`       | `false` | puts chevron-only buttons into one centered box around the current participant's picture and name, without the position |
+| `children`      | —       | shown after the name in the compact box from `sm` up, e.g. the participant's badges |
+| `pictureHiddenReason` | — | hides the picture in the compact box behind a neutral marker, as `StudentProfile` does; pass the same reason to both |
 
 The previous button is disabled on the first participant and the next button on the last, so
 reaching the end of the list is visible.
+
+### Sticky header
+
+`StickyHeader` docks below the management console's header while the page scrolls, so previous /
+next stays reachable on long detail pages. Its children are a function of the docked state, and
+the optional `expandedContent` collapses once it docks. The docked bar has a background and a
+shadow of its own; with `floating` it has neither and lets clicks through to the page, e.g. for a
+compact `ParticipantNavigation`, whose box opts back in with `pointer-events-auto`.
+
+```tsx
+<StickyHeader floating expandedContent={<ParticipantProfile participant={participant} />}>
+  {(docked) => (
+    <ParticipantNavigation
+      participants={orderedParticipations}
+      currentId={participant.courseParticipationID}
+      onNavigate={navigateToParticipation}
+      compact={docked}
+    >
+      <ParticipantBadges participant={participant} />
+    </ParticipantNavigation>
+  )}
+</StickyHeader>
+```
 
 When the detail page is opened from a `PromptTable`, the order comes from the table: `onRowClick`
 receives every row as the table shows it (searched, filtered and sorted, across all pages) as its
@@ -110,6 +136,40 @@ second argument.
   }
 />
 ```
+
+`resolveNavigationOrder(snapshotIds, liveIds, currentId)` picks the order on the detail page: the
+table's order, without ids that no longer exist, as long as it still contains the current
+participant, and the live order otherwise (e.g. when the page was opened in a new tab).
+
+---
+
+## Participation statistics
+
+`PassStatusSummary` is a small donut with the number of participants in the middle and the count
+per pass status next to it. Put it above a phase's participants table.
+
+```tsx
+<PassStatusSummary participations={participations} className='mb-4' />
+```
+
+`ParticipationStatistics` is the detail view: a status card, distributions by study degree, study
+program, semester, gender, and nationality, and a score histogram. The lib never computes scores;
+a phase that has them passes them in, and the score card shows only when `scores` is given.
+`children` are placed first in the same grid, e.g. a phase's own status card.
+
+```tsx
+<ParticipationStatistics
+  participations={participations}
+  studyPrograms={studyPrograms}
+  passStatusLabels={{ [PassStatus.PASSED]: 'Accepted', [PassStatus.FAILED]: 'Rejected' }}
+  scores={participations.flatMap(({ score }) => (score === null ? [] : [score]))}
+  scoreTitle='Application Score'
+/>
+```
+
+`ScoreDistributionCard` shows the histogram on its own. Up to 12 distinct values within a range of
+12 (a 1 to 5 scale, grades) get one bar per value; wider scores are grouped into about 10 even
+ranges.
 
 ---
 

@@ -2,9 +2,9 @@ name: Quality Package
 
 on:
   pull_request:
-    branches: [main]
+    branches: [ main ]
   push:
-    branches: [main]
+    branches: [ main ]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,7 +23,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version: '24.x'
+          node-version: "26.13.1"
 
       - name: Enable Corepack
         run: corepack enable
@@ -46,7 +46,7 @@ jobs:
     uses: prompt-edu/.github/.github/workflows/release.yml@main
     with:
       app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-      node-version: '24.x'
+      node-version: "26.13.1"
       build-command: yarn build
     secrets:
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
