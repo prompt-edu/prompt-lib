@@ -15,7 +15,7 @@ const buttonVariants = cva(
         outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
-        // The dark destructive token is too dark on a dark background, hence red-400 there.
+        // #dc2626 as text on a dark background has only 3.9:1, hence red-400 there.
         'ghost-destructive':
           'hover:bg-destructive/10 hover:text-destructive dark:hover:text-red-400',
         brand: 'bg-brand text-brand-foreground hover:bg-brand/90',

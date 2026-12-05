@@ -16,20 +16,35 @@ any {
   JsxElement(opening_element=$opening) as $element where {
     $opening <: JsxOpeningElement(name=`Button`, attributes=$attributes),
     $attributes <: contains JsxAttribute(name=`size`, initializer=$size) where {
-      $size <: r"(?s).*icon.*"
+      $size <: r"(?s).*[\x27\x22`]icon(?:-sm)?[\x27\x22`].*"
     },
     not $attributes <: contains JsxAttribute(name=r"aria-label(?:ledby)?"),
     not $attributes <: contains JsxSpreadAttribute(),
-    not $element <: contains r"(?s).*sr-only.*",
+    // Only sr-only text inside the button names it, such as <span className='sr-only'>Delete</span>.
+    not $element <: contains JsxElement(opening_element=JsxOpeningElement(name=r"[a-z][a-z0-9]*", attributes=$labelAttributes)) where {
+      $labelAttributes <: contains JsxAttribute(name=`className`, initializer=r"(?s).*(?:^|[\s\x27\x22`])sr-only(?:[\s\x27\x22`]|$).*")
+    },
     register_diagnostic(span=$opening, message="prompt-ui/icon-button-label: An icon-only Button needs a name: aria-label, aria-labelledby or sr-only text, plus a Tooltip with the same text.")
   },
-  JsxOpeningElement(name=`Button`, attributes=$attributes) where {
+  JsxSelfClosingElement(name=`Button`, attributes=$attributes) as $element where {
+    $attributes <: contains JsxAttribute(name=`size`, initializer=r"(?s).*[\x27\x22`]icon(?:-sm)?[\x27\x22`].*"),
+    not $attributes <: contains JsxAttribute(name=r"aria-label(?:ledby)?"),
+    not $attributes <: contains JsxSpreadAttribute(),
+    register_diagnostic(span=$element, message="prompt-ui/icon-button-label: An icon-only Button needs a name: aria-label, aria-labelledby or sr-only text, plus a Tooltip with the same text.")
+  },
+  or {
+    JsxOpeningElement(name=`Button`, attributes=$attributes),
+    JsxSelfClosingElement(name=`Button`, attributes=$attributes)
+  } where {
     $attributes <: contains JsxAttribute(name=`variant`, initializer=$variant) as $attribute where {
-      $variant <: r"(?s).*secondary.*",
+      $variant <: r"(?s).*[\x27\x22`]secondary[\x27\x22`].*",
       register_diagnostic(span=$attribute, message="prompt-ui/no-secondary: PROMPT does not use the secondary variant. Use outline.")
     }
   },
-  JsxOpeningElement(name=`Button`, attributes=$attributes) where {
+  or {
+    JsxOpeningElement(name=`Button`, attributes=$attributes),
+    JsxSelfClosingElement(name=`Button`, attributes=$attributes)
+  } where {
     $attributes <: contains JsxAttribute(name=`className`, initializer=$classes) as $attribute where {
       $classes <: r"(?s).*\b(?:bg|text|border)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|white|black|primary|secondary|destructive|muted|accent|brand)\b.*",
       register_diagnostic(span=$attribute, message="prompt-ui/button-color: Do not color a Button with className. Pick the variant for the action: default, outline, ghost, ghost-destructive, destructive, brand or link.")

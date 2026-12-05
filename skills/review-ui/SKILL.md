@@ -16,11 +16,12 @@ Inspect the diff (`git diff`, `git diff --staged`, or the PR) and the touched fi
 ## 1. Run the checks
 
 - Run `yarn biome check <changed paths>` in the project.
-- In a consuming project, `biome.json` must load
-  `./node_modules/@tumaet/prompt-ui-components/biome/prompt-ui.grit`. If the line is missing, that
-  is blocking. prompt-lib itself does not load it, so review its components against section 2 by
-  hand and add section 3.
-- Every `prompt-ui/*` finding is blocking: it fails CI.
+- In a consuming project, `biome.json` loads
+  `./node_modules/@tumaet/prompt-ui-components/biome/prompt-ui.grit`. A project switches it on in
+  the PR that cleans it up, so until then the line is missing: say so once (should-fix) and check
+  the changed lines against the rules in the README section "Checks" by hand. prompt-lib itself
+  does not load it, so review its components against section 2 by hand and add section 3.
+- Every `prompt-ui/*` finding is blocking: it fails CI, or will once the project loads the plugin.
 - A `biome-ignore lint/plugin` needs a reason that holds: an own control such as a selectable card or a
   dropzone, never an action button.
 

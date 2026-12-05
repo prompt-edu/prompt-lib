@@ -144,9 +144,10 @@ The plugin reads syntax, not types, so it has limits:
 
 - `icon-size` only checks self-closing icons imported from `lucide-react`; other components such as
   an avatar keep their sizes.
-- `icon-button-label` treats any size expression that mentions `icon` as icon-only, so
-  `size={compact ? 'icon' : 'sm'}` needs an `aria-label` too. That label does no harm in the text
-  case.
+- `icon-button-label` treats any size expression with a quoted `'icon'` or `'icon-sm'` as
+  icon-only, so `size={compact ? 'icon' : 'sm'}` needs an `aria-label` too. That label does no harm
+  in the text case. Only text inside an element such as `<span className='sr-only'>` counts as a
+  name.
 - An icon-only button with `size='sm'` or the default size, the variant per action and one primary
   action per view are left to the review skill.
 

@@ -62,7 +62,8 @@ export const DeleteConfirmation = ({
     <AlertDialog open={isOpen} onOpenChange={setOpen}>
       <AlertDialogContent className='sm:max-w-[425px]'>
         <AlertDialogHeader>
-          <AlertDialogTitle className='flex items-center gap-2 text-destructive'>
+          {/* #dc2626 as text on a dark background has only 3.9:1, hence red-400 there. */}
+          <AlertDialogTitle className='flex items-center gap-2 text-destructive dark:text-red-400'>
             <AlertTriangle className='h-5 w-5' />
             Confirm Deletion
           </AlertDialogTitle>

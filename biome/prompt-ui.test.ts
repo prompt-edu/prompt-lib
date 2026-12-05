@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest'
 const biomeDir = fileURLToPath(new URL('.', import.meta.url))
 const biomeBin = fileURLToPath(new URL('../node_modules/.bin/biome', import.meta.url))
 
+type BiomeFailure = { status: number; stdout: string; stderr: string }
+
 // Runs the plugin the way a consuming project does, with nothing but the plugin enabled.
 function findings(fixture: string): string[] {
   const configDir = mkdtempSync(join(tmpdir(), 'prompt-ui-grit-'))
@@ -20,6 +22,8 @@ function findings(fixture: string): string[] {
     }),
   )
   let output: string
+  let status = 0
+  let errors = ''
   try {
     output = execFileSync(
       biomeBin,
@@ -34,12 +38,19 @@ function findings(fixture: string): string[] {
     )
   } catch (error) {
     // Biome exits non-zero when it reports errors; the findings are still on stdout.
-    output = (error as { stdout: string }).stdout
+    ;({ status, stdout: output, stderr: errors } = error as BiomeFailure)
   }
   if (output.includes('Failed to compile')) throw new Error(output)
-  return [...output.matchAll(/^::error .*?line=(\d+),.*?::(prompt-ui\/[a-z-]+)/gm)]
-    .map(([, line, rule]) => `${line} ${rule}`)
-    .sort()
+  const annotations = output.split('\n').filter((line) => line.startsWith('::'))
+  const found = annotations.flatMap((line) => {
+    const match = line.match(/^::error title=plugin,.*?line=(\d+),.*?::(prompt-ui\/[a-z-]+)/)
+    return match ? [`${match[1]} ${match[2]}`] : []
+  })
+  // Anything else, such as a parse error or a missing file, means the fixture was never checked.
+  if (found.length < annotations.length || (status !== 0 && found.length === 0)) {
+    throw new Error(`Biome did not check ${fixture}:\n${output}${errors}`)
+  }
+  return found.sort()
 }
 
 function expected(fixture: string): string[] {
@@ -62,5 +73,13 @@ describe('prompt-ui Biome plugin', () => {
 
   it('reports nothing in good.tsx', () => {
     expect(findings(join(biomeDir, 'fixtures', 'good.tsx'))).toEqual([])
+  })
+
+  it('fails when Biome cannot check a file', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'prompt-ui-broken-'))
+    const broken = join(dir, 'broken.tsx')
+    writeFileSync(broken, 'export const Broken = () => <div><Button>\n')
+    expect(() => findings(broken)).toThrow(/did not check/)
+    expect(() => findings(join(dir, 'missing.tsx'))).toThrow(/did not check/)
   })
 })

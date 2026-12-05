@@ -18,6 +18,10 @@ export const Bad = ({ saving, cn }: { saving: boolean; cn: (...c: string[]) => s
     <Button><Save className='h-[18px]' />Save</Button> {/* expect: prompt-ui/icon-size */}
     <Button>{saving && <LoaderCircle />}Save</Button> {/* expect: prompt-ui/button-status */}
     <Button><RefreshCw className='animate-spin' />Sync</Button> {/* expect: prompt-ui/button-status */}
+    <Button variant='secondary' /> {/* expect: prompt-ui/no-secondary */}
+    <Button className='bg-red-600' /> {/* expect: prompt-ui/button-color */}
+    <Button size='icon' /> {/* expect: prompt-ui/icon-button-label */}
+    <Button size='icon-sm' className='focus:not-sr-only'><Trash2 /></Button> {/* expect: prompt-ui/icon-button-label */}
   </div>
 )
 
