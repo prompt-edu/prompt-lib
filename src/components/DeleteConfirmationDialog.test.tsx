@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { DeleteConfirmation } from './DeleteConfirmationDialog'
+import type { ButtonStatus } from './ui/button'
+
+const setup = (status?: ButtonStatus) => {
+  const setOpen = vi.fn()
+  const onClick = vi.fn()
+  const view = render(
+    <DeleteConfirmation
+      isOpen
+      setOpen={setOpen}
+      deleteMessage='Delete this team?'
+      onClick={onClick}
+      status={status}
+    />,
+  )
+  const rerender = (next: ButtonStatus) =>
+    view.rerender(
+      <DeleteConfirmation
+        isOpen
+        setOpen={setOpen}
+        deleteMessage='Delete this team?'
+        onClick={onClick}
+        status={next}
+      />,
+    )
+  return { setOpen, onClick, rerender }
+}
+
+describe('DeleteConfirmation', () => {
+  afterEach(cleanup)
+
+  it('closes right away without a status', () => {
+    const { setOpen, onClick } = setup()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(onClick).toHaveBeenCalledWith(true)
+    expect(setOpen).toHaveBeenCalledWith(false)
+  })
+
+  it('stays open while deleting and closes on success', () => {
+    const { setOpen, onClick, rerender } = setup('idle')
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(onClick).toHaveBeenCalledWith(true)
+    expect(setOpen).not.toHaveBeenCalled()
+
+    rerender('pending')
+    expect(screen.getByRole('button', { name: 'Delete' }).getAttribute('aria-busy')).toBe('true')
+
+    rerender('success')
+    expect(setOpen).toHaveBeenCalledWith(false)
+  })
+
+  it('shows a failed delete on the button and stays open', () => {
+    const { setOpen, rerender } = setup('idle')
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    rerender('error')
+    expect(screen.getByRole('button', { name: 'Failed' })).toBeDefined()
+    expect(setOpen).not.toHaveBeenCalled()
+  })
+
+  it('ignores a status left over from an earlier delete', () => {
+    const { setOpen } = setup('success')
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeDefined()
+    expect(setOpen).not.toHaveBeenCalled()
+  })
+
+  it('cancels', () => {
+    const { setOpen, onClick } = setup('idle')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(onClick).toHaveBeenCalledWith(false)
+    expect(setOpen).toHaveBeenCalledWith(false)
+  })
+})
