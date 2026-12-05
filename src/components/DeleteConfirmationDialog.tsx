@@ -1,7 +1,7 @@
 import { AlertTriangle } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -9,7 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, type ButtonStatus } from '@/components/ui/button'
 
 interface DeleteConfirmationProps {
   isOpen: boolean
@@ -17,18 +17,45 @@ interface DeleteConfirmationProps {
   deleteMessage: string
   customWarning?: string
   onClick: (value: boolean) => void // returns true for delete, false for not delete
+  /**
+   * Status of the delete mutation. With it, the dialog stays open while deleting, shows the result
+   * on the Delete button and closes on success. Without it, the dialog closes right away.
+   */
+  status?: ButtonStatus
 }
 
+/** Asks before a persistent delete. The Delete button is the dialog's only destructive action. */
 export const DeleteConfirmation = ({
   isOpen,
   setOpen,
   deleteMessage,
   customWarning,
   onClick,
+  status,
 }: DeleteConfirmationProps) => {
-  const handleClick = (value: boolean) => {
+  // Only a click in this dialog may show a status, not one left over from an earlier delete.
+  const [confirmed, setConfirmed] = useState(false)
+
+  useEffect(() => {
+    if (isOpen) setConfirmed(false)
+  }, [isOpen])
+
+  useEffect(() => {
+    if (confirmed && status === 'success') {
+      setConfirmed(false)
+      setOpen(false)
+    }
+  }, [confirmed, status, setOpen])
+
+  const cancel = () => {
     setOpen(false)
-    onClick(value)
+    onClick(false)
+  }
+
+  const confirm = () => {
+    if (status === undefined) setOpen(false)
+    else setConfirmed(true)
+    onClick(true)
   }
 
   return (
@@ -47,15 +74,17 @@ export const DeleteConfirmation = ({
             : 'This action cannot be undone and may result in data deletion.'}
         </div>
         <AlertDialogFooter className='mt-6 flex-col-reverse sm:flex-row'>
-          <AlertDialogCancel onClick={() => handleClick(false)} className='mt-3 sm:mt-0'>
+          <AlertDialogCancel onClick={cancel} className='mt-3 sm:mt-0'>
             Cancel
           </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() => handleClick(true)}
-            className={buttonVariants({ variant: 'destructive' })}
+          <Button
+            variant='destructive'
+            status={status === undefined ? undefined : confirmed ? status : 'idle'}
+            successLabel='Deleted'
+            onClick={confirm}
           >
             Delete
-          </AlertDialogAction>
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

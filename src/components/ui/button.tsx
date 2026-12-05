@@ -46,8 +46,9 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
   /**
-   * Feedback for the action this button starts, usually `mutation.status`.
-   * `pending` disables the button and shows a spinner, `success` shows `successLabel` for 2 s,
+   * Feedback for the action this button starts, usually `mutation.status`. Pass it from the first
+   * render on (`'idle'` is fine): the button reserves the width of its widest state.
+   * `pending` blocks clicks and shows a spinner, `success` shows `successLabel` for 2 s,
    * `error` shows `errorLabel` in red until the status changes. Ignored with `asChild`.
    */
   status?: ButtonStatus
@@ -71,6 +72,10 @@ function useShownStatus(status: ButtonStatus): ButtonStatus {
   return status === 'success' && successExpired ? 'idle' : status
 }
 
+/**
+ * The PROMPT button. Pick `variant` and `size` from the action (see the README table), put one icon
+ * as a direct child in front of the text, and pass `status={mutation.status}` for async actions.
+ */
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
@@ -96,46 +101,76 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       )
     }
 
-    let content = children
-    if (shown === 'pending') {
-      content = (
-        <>
-          <Loader2 data-button-status='' className='animate-spin' aria-hidden='true' />
+    if (status === undefined) {
+      return (
+        <button className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props}>
           {children}
-        </>
-      )
-    } else if (shown === 'success' || shown === 'error') {
-      const Icon = shown === 'success' ? Check : CircleAlert
-      // The idle content stays in the same grid cell, invisible, so the button never shrinks.
-      content = (
-        <span className='grid [&>*]:col-start-1 [&>*]:row-start-1'>
-          <span aria-hidden='true' className='invisible inline-flex items-center justify-center gap-2'>
-            {children}
-          </span>
-          <span className='inline-flex items-center justify-center gap-2'>
-            <Icon aria-hidden='true' />
-            {shown === 'success' ? successLabel : errorLabel}
-          </span>
-        </span>
+        </button>
       )
     }
 
+    const iconOnly = size === 'icon' || size === 'icon-sm'
+    const pending = shown === 'pending'
+    const layer = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-2'
+
+    // All states share one grid cell and only the current one is visible, so the button always
+    // has the width of its widest state and never jumps. The spinner takes the place of the first
+    // icon; without an icon of its own, the content keeps 12 px on each side free for it.
+    // Pending uses aria-disabled instead of disabled, because a disabled button drops the focus.
     const button = (
       <button
         className={cn(
           buttonVariants({ variant: shown === 'error' ? 'destructive' : variant, size, className }),
-          shown === 'pending' && '[&>svg:not([data-button-status])]:hidden',
+          shown === 'error' && variant === 'outline' && 'border border-destructive',
+          pending && 'pointer-events-none opacity-50',
         )}
         ref={ref}
         {...props}
-        disabled={props.disabled || shown === 'pending'}
-        aria-busy={shown === 'pending' || props['aria-busy']}
+        aria-disabled={pending || props['aria-disabled']}
+        aria-busy={pending || props['aria-busy']}
+        onClick={(event) => {
+          if (pending) {
+            event.preventDefault()
+            return
+          }
+          props.onClick?.(event)
+        }}
       >
-        {content}
+        <span className='grid'>
+          <span
+            aria-hidden={shown === 'success' || shown === 'error' || undefined}
+            className={cn(
+              layer,
+              (shown === 'success' || shown === 'error') && 'invisible',
+              pending
+                ? '[&>svg[data-button-status]+svg]:hidden'
+                : '[&:not(:has(>svg:not([data-button-status])))]:px-3',
+            )}
+          >
+            <Loader2
+              data-button-status=''
+              aria-hidden='true'
+              className={cn('animate-spin', !pending && 'hidden')}
+            />
+            {children}
+          </span>
+          <span
+            aria-hidden={shown !== 'success' || undefined}
+            className={cn(layer, shown !== 'success' && 'invisible')}
+          >
+            <Check aria-hidden='true' />
+            {!iconOnly && successLabel}
+          </span>
+          <span
+            aria-hidden={shown !== 'error' || undefined}
+            className={cn(layer, shown !== 'error' && 'invisible')}
+          >
+            <CircleAlert aria-hidden='true' />
+            {!iconOnly && errorLabel}
+          </span>
+        </span>
       </button>
     )
-
-    if (status === undefined) return button
 
     return (
       <>

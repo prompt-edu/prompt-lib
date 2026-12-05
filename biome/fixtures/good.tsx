@@ -1,5 +1,6 @@
 import { Button } from '@tumaet/prompt-ui-components'
-import { ChevronDown, Save, Trash2 } from 'lucide-react'
+import { ArrowLeft, ChevronDown, Save, Trash2 } from 'lucide-react'
+import { Avatar } from './avatar'
 
 // None of these may report anything.
 export const Good = ({ status, props }: { status: 'idle'; props: object }) => (
@@ -13,7 +14,12 @@ export const Good = ({ status, props }: { status: 'idle'; props: object }) => (
     <Button variant='ghost'><Trash2 className='text-muted-foreground' />Remove</Button>
     <Button variant='outline'>More<ChevronDown className='ml-auto' /></Button>
     <Button variant='brand' size='lg'>Apply now</Button>
+    <Button variant='ghost'><Avatar className='h-6 w-6' />Profile</Button>
+    <Button variant='outline'><ArrowLeft />Back<ChevronDown /></Button>
     {/* biome-ignore lint/plugin: selectable card, not an action */}
     <button type='button'>Card</button>
   </div>
 )
+
+export const confirm = (id: string) => id.length > 0
+export const check = (id: string) => confirm(id)

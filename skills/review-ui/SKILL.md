@@ -6,57 +6,51 @@ description: Review React UI code against the PROMPT UI conventions of @tumaet/p
 # Review UI against the PROMPT conventions
 
 This skill ships inside `@tumaet/prompt-ui-components`, so it matches the installed library version.
-In a consuming project it lives at `node_modules/@tumaet/prompt-ui-components/skills/review-ui/SKILL.md`;
-the README of the same package has the full button table and the `status` docs.
+In a consuming project it lives at `node_modules/@tumaet/prompt-ui-components/skills/review-ui/SKILL.md`.
+The conventions themselves live in the README of the same package, section "Buttons" with its
+subsection "Save feedback with `status`"; section "Checks" lists what the plugin already enforces.
+Read them before reviewing.
 
 Inspect the diff (`git diff`, `git diff --staged`, or the PR) and the touched files. Do not modify files.
 
 ## 1. Run the checks
 
 - Run `yarn biome check <changed paths>` in the project.
-- The project's `biome.json` must load `./node_modules/@tumaet/prompt-ui-components/biome/prompt-ui.grit`.
-  If the line is missing, that is blocking.
-- Every `prompt-ui/*` finding is blocking.
+- In a consuming project, `biome.json` must load
+  `./node_modules/@tumaet/prompt-ui-components/biome/prompt-ui.grit`. If the line is missing, that
+  is blocking. prompt-lib itself does not load it, so review its components against section 2 by
+  hand and add section 3.
+- Every `prompt-ui/*` finding is blocking: it fails CI.
 - A `biome-ignore lint/plugin` needs a reason that holds: an own control such as a selectable card or a
   dropzone, never an action button.
 
 ## 2. Check what the plugin cannot see
 
-Match each button to its action:
-
-| Action | Variant and size |
-|---|---|
-| Save, submit, confirm | `default` (`sm` inside cards), with `status` |
-| Cancel | `outline`, no icon |
-| Back | `outline` with `ArrowLeft` |
-| Create in the page header | `default` with `Plus`, one per page |
-| Add inside a form | `outline`, `sm`, with `Plus` |
-| Edit in a row | `ghost`, `icon-sm` |
-| Delete in a row or card | `ghost-destructive`, `icon-sm` |
-| Delete in a danger zone, confirm a delete | `destructive` |
-| Export, download, upload, import | `outline` |
-| Paging | `outline`, `sm`, with a chevron |
-| Close, clear | `ghost`, `icon-sm` |
-| Retry inside an error text | `link` |
-| Switch a view, set a status | `ToggleGroup` |
-| Public entry (login, course landing) | `brand`, `lg` |
-
-Then check:
-
-1. **One primary action per view** (should-fix): at most one `default` button per page, card or dialog footer.
-2. **Icon-only buttons** (blocking): size `icon` or `icon-sm`, an `aria-label`, and a `Tooltip` with the same
-   text. The plugin only sees buttons that already have an icon size, so look for icon-only buttons with
-   `size='sm'` or the default size too.
-3. **Save feedback** (should-fix): saving and submitting use `status={mutation.status}`. No label swaps like
-   "Saving...", no own spinner. No success toast when the view stays; the error toast with the reason stays.
-   A success toast is fine when a dialog closes after saving.
-4. **Deleting** (blocking): a persistent delete goes through `DeleteConfirmation`. Removing a row from an
-   unsaved form does not need it.
-5. **Exclusive choices** (should-fix): pass/fail, view switches and similar use `ToggleGroup`, not buttons
-   colored by state.
-6. **Icons** (nit): icons inside `Button` carry no size or spacing classes. Color classes such as
-   `text-muted-foreground` are fine, `ml-auto` for a trailing chevron too.
-7. **Dark mode** (should-fix): no colors that only work in light mode; variants and tokens handle both.
+1. **Variant per action** (should-fix): each button matches its row in the README table "Buttons".
+2. **One primary action** (should-fix): at most one `default` (or `destructive`, `brand`) button per
+   page, card and dialog. Secondary actions sit left, the primary action right (nit).
+3. **Icon-only buttons the plugin misses** (blocking): a button with only an icon and `size='sm'` or
+   the default size. It needs `size='icon'` or `'icon-sm'` and a name: `aria-label`,
+   `aria-labelledby` or `sr-only` text. Every icon-only button also needs a `Tooltip` with the same
+   text, which the plugin does not check (should-fix). In a row the name says which row (should-fix).
+4. **Save feedback** (should-fix): saving and submitting use `status={mutation.status}`. No label
+   swaps like "Saving...". No success toast when the view stays; the error toast with the reason
+   stays. A success toast is fine when a dialog closes after saving. `status` is passed from the
+   first render on (`'idle'` is fine), never switched on only while saving: the button reserves the
+   width of its widest state, and it can only do that while it knows it has a status.
+5. **Deleting** (blocking): a persistent delete goes through `DeleteConfirmation`. Removing a row
+   from an unsaved form does not need it. When the delete is a mutation, `DeleteConfirmation` gets
+   `status={deleteMutation.status}` (should-fix).
+6. **Exclusive choices** (should-fix): pass/fail, view switches and similar use `ToggleGroup`, not
+   buttons colored by state.
+7. **Disabled** (should-fix): only with a reason the user can see, next to the button or in a
+   `Tooltip`. Cancel stays usable while the primary action is pending.
+8. **Row actions** (nit): right-aligned; from three actions on, a menu behind `MoreHorizontal`.
+9. **Icons the plugin misses** (nit): icons that are not from `lucide-react` or not self-closing
+   carry no size or spacing classes either. One leading icon per button, plus at most a trailing
+   chevron or external-link icon.
+10. **Dark mode** (should-fix): no colors that only work in light mode; variants and tokens handle
+    both.
 
 ## 3. Changes to prompt-lib itself
 
@@ -64,8 +58,8 @@ Then check:
   `biome/prompt-ui.test.ts` (blocking).
 - A new or stricter rule can turn consuming projects red: the commit type is `feat`, and the PR says which
   rule changed (should-fix).
-- A change to the `Button` API or the conventions updates the README sections "Buttons" and "Checks" and this
-  skill in the same PR (should-fix).
+- A change to the `Button` API or the conventions updates the README sections "Buttons", "Save
+  feedback with `status`" and "Checks" and this skill in the same PR (should-fix).
 - Components use tokens (`bg-primary`, `text-destructive`, ...), not hard-coded palette colors. A palette
   color is fine only for a contrast fix with a comment that says why (should-fix).
 
