@@ -9,6 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { buttonVariants } from '@/components/ui/button'
 
 interface DeleteConfirmationProps {
   isOpen: boolean
@@ -34,7 +35,7 @@ export const DeleteConfirmation = ({
     <AlertDialog open={isOpen} onOpenChange={setOpen}>
       <AlertDialogContent className='sm:max-w-[425px]'>
         <AlertDialogHeader>
-          <AlertDialogTitle className='flex items-center gap-2 text-red-600'>
+          <AlertDialogTitle className='flex items-center gap-2 text-destructive'>
             <AlertTriangle className='h-5 w-5' />
             Confirm Deletion
           </AlertDialogTitle>
@@ -51,7 +52,7 @@ export const DeleteConfirmation = ({
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={() => handleClick(true)}
-            className='bg-red-600 hover:bg-red-700 text-white'
+            className={buttonVariants({ variant: 'destructive' })}
           >
             Delete
           </AlertDialogAction>

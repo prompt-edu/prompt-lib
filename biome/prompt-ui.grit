@@ -1,0 +1,52 @@
+// PROMPT button conventions as a Biome plugin.
+// Projects load it with "plugins": ["./node_modules/@tumaet/prompt-ui-components/biome/prompt-ui.grit"].
+// Silence a single finding with a reason: biome-ignore lint/plugin: <why>
+// `any` (not `or`) so a node reports every rule it breaks, not just the first one.
+// Regex groups must be non-capturing, Grit binds capture groups as variables.
+language js
+
+any {
+  JsxOpeningElement(name=`button`) as $element where {
+    register_diagnostic(span=$element, message="prompt-ui/raw-button: Use Button from @tumaet/prompt-ui-components instead of a raw <button>. For an own control that is not an action, add biome-ignore lint/plugin with the reason.")
+  },
+  JsxSelfClosingElement(name=`button`) as $element where {
+    register_diagnostic(span=$element, message="prompt-ui/raw-button: Use Button from @tumaet/prompt-ui-components instead of a raw <button>. For an own control that is not an action, add biome-ignore lint/plugin with the reason.")
+  },
+  JsxElement(opening_element=$opening) as $element where {
+    $opening <: JsxOpeningElement(name=`Button`, attributes=$attributes),
+    $attributes <: contains JsxAttribute(name=`size`, initializer=$size) where {
+      $size <: r"(?s).*icon.*"
+    },
+    not $attributes <: contains JsxAttribute(name=r"aria-label(?:ledby)?"),
+    not $attributes <: contains JsxSpreadAttribute(),
+    not $element <: contains r"(?s).*sr-only.*",
+    register_diagnostic(span=$opening, message="prompt-ui/icon-button-label: An icon-only Button needs aria-label (and a Tooltip with the same text).")
+  },
+  JsxOpeningElement(name=`Button`, attributes=$attributes) where {
+    $attributes <: contains JsxAttribute(name=`variant`, initializer=$variant) as $attribute where {
+      $variant <: r"(?s).*secondary.*",
+      register_diagnostic(span=$attribute, message="prompt-ui/no-secondary: PROMPT does not use the secondary variant. Use outline.")
+    }
+  },
+  JsxOpeningElement(name=`Button`, attributes=$attributes) where {
+    $attributes <: contains JsxAttribute(name=`className`, initializer=$classes) as $attribute where {
+      $classes <: r"(?s).*\b(?:bg|text|border)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|white|black|primary|secondary|destructive|muted|accent|brand)\b.*",
+      register_diagnostic(span=$attribute, message="prompt-ui/button-color: Do not color a Button with className. Pick the variant for the action: default, outline, ghost, ghost-destructive, destructive, brand or link.")
+    }
+  },
+  JsxSelfClosingElement(name=$icon, attributes=$attributes) where {
+    $icon <: r"[A-Z][A-Za-z0-9]*",
+    $icon <: within JsxElement(opening_element=JsxOpeningElement(name=`Button`)),
+    $attributes <: contains JsxAttribute(name=`className`, initializer=$classes) as $attribute where {
+      $classes <: r"(?s).*(?:^|[\s'\x22`])(?:h|w|size)-[0-9.]+\b.*|(?s).*(?:^|[\s'\x22`])m[lr]-[12]\b.*",
+      register_diagnostic(span=$attribute, message="prompt-ui/icon-size: Button sizes and spaces its icons. Remove h-*, w-*, size-*, mr-1/2 and ml-1/2 from the icon.")
+    }
+  },
+  JsxSelfClosingElement(name=`Loader2`) as $spinner where {
+    $spinner <: within JsxElement(opening_element=JsxOpeningElement(name=`Button`)),
+    register_diagnostic(span=$spinner, message="prompt-ui/button-status: Do not build a spinner into Button. Pass status={mutation.status}, it shows loading, success and error.")
+  },
+  `window.confirm($message)` as $call where {
+    register_diagnostic(span=$call, message="prompt-ui/no-confirm: Use DeleteConfirmation from @tumaet/prompt-ui-components instead of window.confirm.")
+  }
+}

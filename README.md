@@ -21,6 +21,91 @@ For shared state primitives and shared TypeScript interfaces, use [`@tumaet/prom
 
 ---
 
+## Buttons
+
+Every button in PROMPT uses `Button` and picks its look from the action, never from `className`.
+
+| Action | Variant and size |
+|---|---|
+| Save, submit, confirm | `default` (`sm` inside cards), with `status` |
+| Cancel | `outline`, no icon |
+| Back | `outline` with `ArrowLeft` |
+| Create in the page header | `default` with `Plus`, one per page |
+| Add inside a form | `outline`, `sm`, with `Plus` |
+| Edit in a row | `ghost`, `icon-sm`, with `aria-label` and a Tooltip |
+| Delete in a row or card | `ghost-destructive`, `icon-sm`, opens `DeleteConfirmation` |
+| Delete in a danger zone, confirm a delete | `destructive` |
+| Export, download, upload, import | `outline` |
+| Paging | `outline`, `sm`, with a chevron |
+| Close, clear | `ghost`, `icon-sm` |
+| Retry inside an error text | `link` |
+| Switch a view, set a status | `ToggleGroup`, not buttons |
+| Public entry (login, course landing) | `brand`, `lg` |
+
+Variants: `default`, `outline`, `ghost`, `ghost-destructive` (neutral, red on hover), `destructive`,
+`brand` (TUM blue, needs the `brand` color from `tailwind-config.js` and the `--brand` tokens from
+`src/index.css`), `link`. `secondary` stays for compatibility; PROMPT does not use it.
+Sizes: `default` (40 px), `sm` (36 px), `lg` (44 px), `icon` (40 x 40), `icon-sm` (36 x 36).
+
+Icons go in as children without classes; `Button` sizes them and spaces them with `gap-2`.
+
+### Save feedback with `status`
+
+```tsx
+const mutation = useMutation({ mutationFn: save, onError: (e) => toast({ title: e.message }) })
+
+<Button status={mutation.status} onClick={() => mutation.mutate(values)}>
+  <Save />
+  Save
+</Button>
+```
+
+| `status` | Shows | Behavior |
+|---|---|---|
+| `idle` | children | normal |
+| `pending` | spinner instead of the icon, text stays | disabled, `aria-busy` |
+| `success` | check and `successLabel` ("Saved") | back to idle after 2 s |
+| `error` | alert icon and `errorLabel` ("Failed"), destructive colors | until `status` changes; a click retries |
+
+The button never shrinks while it shows feedback, and an `aria-live` region announces success and
+failure. Without a mutation, pass `status={isUploading ? 'pending' : 'idle'}`. `asChild` ignores
+`status`. Skip the success toast when the view stays; keep the error toast with the reason.
+
+### Checks
+
+The package ships the conventions as a [Biome](https://biomejs.dev/) plugin. Add it to the
+project's `biome.json`, and the `biome check` that already runs in CI, in the editor and for agents
+enforces it with the rules of the installed library version:
+
+```json
+{
+  "plugins": ["./node_modules/@tumaet/prompt-ui-components/biome/prompt-ui.grit"]
+}
+```
+
+| Rule | Reports |
+|---|---|
+| `prompt-ui/raw-button` | a raw `<button>` instead of `Button` |
+| `prompt-ui/icon-size` | `h-*`, `w-*`, `size-*`, `mr-1/2`, `ml-1/2` on icons inside `Button` |
+| `prompt-ui/icon-button-label` | `size="icon"` or `"icon-sm"` without `aria-label` |
+| `prompt-ui/button-color` | color classes on `Button` |
+| `prompt-ui/button-status` | an own `Loader2` inside `Button` |
+| `prompt-ui/no-secondary` | `variant="secondary"` |
+| `prompt-ui/no-confirm` | `window.confirm` |
+
+An own control that is not an action button keeps its `<button>` with a reason:
+`{/* biome-ignore lint/plugin: selectable card, not an action */}`.
+Nested `biome.json` files that extend the root config inherit the plugin.
+
+### Review
+
+`skills/review-ui/SKILL.md` covers what the plugin cannot see, such as the variant per action and
+one primary action per view. It ships in the package, so reviewers in a consuming project read
+`node_modules/@tumaet/prompt-ui-components/skills/review-ui/SKILL.md` and get the version that
+matches the installed library.
+
+---
+
 ## Server-paged tables
 
 `PromptTable` and `PromptTableURL` own a search box, sortable column headers and a pagination bar,
@@ -213,8 +298,11 @@ yarn lint
 yarn test
 ```
 
-Vitest runs the colocated `src/**/*.test.ts` files in a node environment; they are left out of the
-build.
+Vitest runs the colocated `src/**/*.test.ts(x)` files in a node environment; they are left out of the
+build. Component tests opt into the DOM with `// @vitest-environment jsdom`.
+`biome/prompt-ui.test.ts` runs the Biome plugin on `biome/fixtures/bad.tsx` and `good.tsx`: every
+`expect:` comment in `bad.tsx` names the rules that line must report, and `good.tsx` must stay clean.
+A changed rule comes with a changed fixture.
 
 ### Testing Before Release
 
