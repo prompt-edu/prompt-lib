@@ -1,5 +1,5 @@
 import { AlertTriangle } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -33,19 +33,25 @@ export const DeleteConfirmation = ({
   onClick,
   status,
 }: DeleteConfirmationProps) => {
-  // Only a click in this dialog may show a status, not one left over from an earlier delete.
-  const [confirmed, setConfirmed] = useState(false)
+  // TanStack Query hands the new status to React a tick after mutate(), so right after the click
+  // `status` still holds the result of the earlier delete. Only a status that changed after the
+  // click belongs to this delete.
+  // shortcut: a delete that ends like the earlier one without a pending render in between (only
+  // without a network call) stays unnoticed, switch to the mutation's submittedAt if that matters.
+  const [run, setRun] = useState<'idle' | 'clicked' | 'running'>('idle')
+  const statusAtClick = useRef(status)
 
   useEffect(() => {
-    if (isOpen) setConfirmed(false)
+    if (isOpen) setRun('idle')
   }, [isOpen])
 
   useEffect(() => {
-    if (confirmed && status === 'success') {
-      setConfirmed(false)
+    if (run === 'clicked' && status !== statusAtClick.current) setRun('running')
+    if (run === 'running' && status === 'success') {
+      setRun('idle')
       setOpen(false)
     }
-  }, [confirmed, status, setOpen])
+  }, [run, status, setOpen])
 
   const cancel = () => {
     setOpen(false)
@@ -54,7 +60,10 @@ export const DeleteConfirmation = ({
 
   const confirm = () => {
     if (status === undefined) setOpen(false)
-    else setConfirmed(true)
+    else {
+      statusAtClick.current = status
+      setRun('clicked')
+    }
     onClick(true)
   }
 
@@ -80,7 +89,7 @@ export const DeleteConfirmation = ({
           </AlertDialogCancel>
           <Button
             variant='destructive'
-            status={status === undefined ? undefined : confirmed ? status : 'idle'}
+            status={status === undefined ? undefined : run === 'running' ? status : 'idle'}
             successLabel='Deleted'
             onClick={confirm}
           >

@@ -66,6 +66,26 @@ describe('DeleteConfirmation', () => {
     expect(setOpen).not.toHaveBeenCalled()
   })
 
+  // TanStack Query hands the new status to React a tick after mutate(), so the click renders
+  // with the old one.
+  it('waits for the new delete when an earlier one succeeded', () => {
+    const { setOpen, rerender } = setup('success')
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeDefined()
+    expect(setOpen).not.toHaveBeenCalled()
+
+    rerender('pending')
+    rerender('success')
+    expect(setOpen).toHaveBeenCalledWith(false)
+  })
+
+  it('closes on a success that arrives without a pending render', () => {
+    const { setOpen, rerender } = setup('idle')
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    rerender('success')
+    expect(setOpen).toHaveBeenCalledWith(false)
+  })
+
   it('cancels', () => {
     const { setOpen, onClick } = setup('idle')
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
