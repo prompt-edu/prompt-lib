@@ -70,18 +70,17 @@ any {
     },
     register_diagnostic(span=$element, message="prompt-ui/button-status: Do not build a spinner into Button. Pass status={mutation.status}, it shows pending, success and error.")
   },
-  // A bare confirm() only counts with a text argument and without an own function named confirm.
+  // A bare confirm() only counts with a text argument and when the file binds no own confirm
+  // (declaration, parameter, destructuring or the local name of an import).
+  // shortcut: one own confirm silences bare calls in the whole file, not only in its scope; GritQL
+  // in Biome has no scope lookup. Check by hand if a file mixes both.
   JsCallExpression() as $call where {
     or {
       $call <: `window.confirm($message)`,
       $call <: `globalThis.confirm($message)`,
       $call <: JsCallExpression(callee=`confirm`, arguments=$arguments) where {
         $arguments <: contains r"(?s)\s*\(\s*[\x27\x22`].*",
-        not $program <: contains or {
-          JsFunctionDeclaration(id=r"confirm"),
-          JsVariableDeclarator(id=r"confirm"),
-          JsImport(import_clause=$clause) where { $clause <: contains r"confirm" }
-        }
+        not $program <: contains JsIdentifierBinding() as $binding where { $binding <: r"confirm" }
       }
     },
     register_diagnostic(span=$call, message="prompt-ui/no-confirm: Use DeleteConfirmation from @tumaet/prompt-ui-components instead of window.confirm.")

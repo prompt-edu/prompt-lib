@@ -148,6 +148,8 @@ The plugin reads syntax, not types, so it has limits:
   icon-only, so `size={compact ? 'icon' : 'sm'}` needs an `aria-label` too. That label does no harm
   in the text case. Only text inside an element such as `<span className='sr-only'>` counts as a
   name.
+- `no-confirm` looks at the whole file, not at scopes: one own `confirm` silences every bare
+  `confirm('...')` in that file. `window.confirm` always reports.
 - An icon-only button with `size='sm'` or the default size, the variant per action and one primary
   action per view are left to the review skill.
 

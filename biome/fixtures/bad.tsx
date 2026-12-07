@@ -1,5 +1,7 @@
 import { Button } from '@tumaet/prompt-ui-components'
 import { ChevronDown, Loader2, LoaderCircle, RefreshCw, Save, Trash2 } from 'lucide-react'
+// Only the local name counts as an own confirm, so the bare call below still reports.
+import { confirm as askDialog } from './dialogs'
 
 // Every line with an "expect:" comment must report exactly these rules, all other lines nothing.
 export const Bad = ({ saving, cn }: { saving: boolean; cn: (...c: string[]) => string }) => (
@@ -28,3 +30,4 @@ export const Bad = ({ saving, cn }: { saving: boolean; cn: (...c: string[]) => s
 
 export const ask = () => window.confirm('Delete?') // expect: prompt-ui/no-confirm
 export const askAgain = () => confirm(`Delete ${'all'}?`) // expect: prompt-ui/no-confirm
+export const askDialogAgain = () => askDialog('row-1')
