@@ -86,6 +86,11 @@ describe('DeleteConfirmation', () => {
     expect(setOpen).toHaveBeenCalledWith(false)
   })
 
+  it('shows a delete that still runs after the dialog was reopened', () => {
+    setup('pending')
+    expect(screen.getByRole('button', { name: 'Delete' }).getAttribute('aria-busy')).toBe('true')
+  })
+
   it('cancels', () => {
     const { setOpen, onClick } = setup('idle')
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))

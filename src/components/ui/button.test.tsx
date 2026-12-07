@@ -135,6 +135,19 @@ describe('Button status', () => {
     expect(screen.getByText('Saved', { selector: '[aria-live]' })).toBeDefined()
   })
 
+  it('keeps the sr-only name of an icon-only button in every state', () => {
+    for (const status of statuses) {
+      render(
+        <Button size='icon-sm' status={status}>
+          <Trash2 />
+          <span className='sr-only'>Delete</span>
+        </Button>,
+      )
+      expect(screen.getByRole('button', { name: 'Delete' })).toBeDefined()
+      cleanup()
+    }
+  })
+
   it('uses custom labels', () => {
     const { rerender } = render(<SaveButton status='success' successLabel='Sent' errorLabel='Not sent' />)
     expect(screen.getByRole('button', { name: 'Sent' })).toBeDefined()

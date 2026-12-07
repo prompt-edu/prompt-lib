@@ -111,6 +111,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const iconOnly = size === 'icon' || size === 'icon-sm'
     const pending = shown === 'pending'
+    const settled = shown === 'success' || shown === 'error'
     const layer = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-2'
 
     // All states share one grid cell and only the current one is visible, so the button always
@@ -137,11 +138,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         }}
       >
         <span className='grid'>
+          {/* An icon-only button keeps its sr-only name, only its icon gives way to the feedback. */}
           <span
-            aria-hidden={shown === 'success' || shown === 'error' || undefined}
+            aria-hidden={(settled && !iconOnly) || undefined}
             className={cn(
               layer,
-              (shown === 'success' || shown === 'error') && 'invisible',
+              settled && (iconOnly ? '[&>svg]:invisible' : 'invisible'),
               pending
                 ? '[&>svg[data-button-status]+svg]:hidden'
                 : '[&:not(:has(>svg:not([data-button-status])))]:px-3',

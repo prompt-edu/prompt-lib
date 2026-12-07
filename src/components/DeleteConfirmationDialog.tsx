@@ -89,7 +89,14 @@ export const DeleteConfirmation = ({
           </AlertDialogCancel>
           <Button
             variant='destructive'
-            status={status === undefined ? undefined : run === 'running' ? status : 'idle'}
+            // A pending delete is never stale, so it also shows after the dialog was reopened.
+            status={
+              status === undefined
+                ? undefined
+                : run === 'running' || status === 'pending'
+                  ? status
+                  : 'idle'
+            }
             successLabel='Deleted'
             onClick={confirm}
           >
