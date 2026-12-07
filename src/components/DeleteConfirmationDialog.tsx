@@ -47,6 +47,8 @@ export const DeleteConfirmation = ({
 
   useEffect(() => {
     if (run === 'clicked' && status !== statusAtClick.current) setRun('running')
+    // A pending delete is never stale: after Cancel and reopening, the dialog takes it up again.
+    if (run === 'idle' && status === 'pending') setRun('running')
     if (run === 'running' && status === 'success') {
       setRun('idle')
       setOpen(false)

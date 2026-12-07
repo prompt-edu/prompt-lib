@@ -16,10 +16,10 @@ const setup = (status?: ButtonStatus) => {
       status={status}
     />,
   )
-  const rerender = (next: ButtonStatus) =>
+  const rerender = (next: ButtonStatus, isOpen = true) =>
     view.rerender(
       <DeleteConfirmation
-        isOpen
+        isOpen={isOpen}
         setOpen={setOpen}
         deleteMessage='Delete this team?'
         onClick={onClick}
@@ -86,9 +86,28 @@ describe('DeleteConfirmation', () => {
     expect(setOpen).toHaveBeenCalledWith(false)
   })
 
-  it('shows a delete that still runs after the dialog was reopened', () => {
-    setup('pending')
+  const cancelAndReopen = (rerender: (next: ButtonStatus, isOpen?: boolean) => void) => {
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    rerender('pending')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    rerender('pending', false)
+    rerender('pending')
+  }
+
+  it('shows a failure of a delete that still ran when the dialog was reopened', () => {
+    const { rerender } = setup('idle')
+    cancelAndReopen(rerender)
     expect(screen.getByRole('button', { name: 'Delete' }).getAttribute('aria-busy')).toBe('true')
+    rerender('error')
+    expect(screen.getByRole('button', { name: 'Failed' })).toBeDefined()
+  })
+
+  it('closes on success of a delete that still ran when the dialog was reopened', () => {
+    const { setOpen, rerender } = setup('idle')
+    cancelAndReopen(rerender)
+    setOpen.mockClear()
+    rerender('success')
+    expect(setOpen).toHaveBeenCalledWith(false)
   })
 
   it('cancels', () => {
