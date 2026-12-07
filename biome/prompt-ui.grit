@@ -58,7 +58,7 @@ any {
       $clause <: contains $icon
     },
     $attributes <: contains JsxAttribute(name=`className`, initializer=$classes) as $attribute where {
-      $classes <: r"(?s).*(?:^|[\s'\x22`:])(?:h|w|size)-(?:[0-9.]+|\[[^\]]*\]|full)(?:[\s'\x22`]|$).*|(?s).*(?:^|[\s'\x22`:])m[lr]-[12](?:[\s'\x22`]|$).*",
+      $classes <: r"(?s).*(?:^|[\s'\x22`:])(?:h|w|size)-(?:[0-9.]+(?:/[0-9]+)?|\[[^\]]*\]|full)(?:[\s'\x22`]|$).*|(?s).*(?:^|[\s'\x22`:])m[lr]-[12](?:[\s'\x22`]|$).*",
       register_diagnostic(span=$attribute, message="prompt-ui/icon-size: Button sizes and spaces its icons. Remove h-*, w-*, size-*, mr-1/2 and ml-1/2 from the icon.")
     }
   },
@@ -66,17 +66,22 @@ any {
     $element <: within JsxElement(opening_element=JsxOpeningElement(name=`Button`)),
     or {
       $spinner <: r"Loader(?:2|Circle)?(?:Icon)?",
-      $attributes <: contains r"(?s).*animate-spin.*"
+      $attributes <: contains JsxAttribute(name=`className`, initializer=r"(?s).*animate-spin.*")
     },
     register_diagnostic(span=$element, message="prompt-ui/button-status: Do not build a spinner into Button. Pass status={mutation.status}, it shows pending, success and error.")
   },
-  // A bare confirm() only counts with a text argument, so a local function named confirm stays quiet.
+  // A bare confirm() only counts with a text argument and without an own function named confirm.
   JsCallExpression() as $call where {
     or {
       $call <: `window.confirm($message)`,
       $call <: `globalThis.confirm($message)`,
       $call <: JsCallExpression(callee=`confirm`, arguments=$arguments) where {
-        $arguments <: contains r"(?s)\s*\(\s*[\x27\x22`].*"
+        $arguments <: contains r"(?s)\s*\(\s*[\x27\x22`].*",
+        not $program <: contains or {
+          JsFunctionDeclaration(id=r"confirm"),
+          JsVariableDeclarator(id=r"confirm"),
+          JsImport(import_clause=$clause) where { $clause <: contains r"confirm" }
+        }
       }
     },
     register_diagnostic(span=$call, message="prompt-ui/no-confirm: Use DeleteConfirmation from @tumaet/prompt-ui-components instead of window.confirm.")

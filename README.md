@@ -129,12 +129,12 @@ enforces it with the rules of the installed library version:
 | Rule | Reports |
 |---|---|
 | `prompt-ui/raw-button` | a raw `<button>` instead of `Button` |
-| `prompt-ui/icon-size` | `h-*`, `w-*`, `size-*` (also `sm:h-4`, `h-[18px]`), `mr-1/2`, `ml-1/2` on icons inside `Button` |
+| `prompt-ui/icon-size` | `h-*`, `w-*`, `size-*` (also `sm:h-4`, `h-[18px]`, `w-1/2`), `mr-1`, `mr-2`, `ml-1`, `ml-2` on icons inside `Button` |
 | `prompt-ui/icon-button-label` | `size="icon"` or `"icon-sm"` without `aria-label`, `aria-labelledby` or `sr-only` text |
 | `prompt-ui/button-color` | color classes on `Button` |
-| `prompt-ui/button-status` | an own spinner inside `Button`: `Loader2`, `LoaderCircle` or anything with `animate-spin` |
+| `prompt-ui/button-status` | an own spinner inside `Button`: `Loader2`, `LoaderCircle` or a `className` with `animate-spin` |
 | `prompt-ui/no-secondary` | `variant="secondary"` |
-| `prompt-ui/no-confirm` | `window.confirm`, `globalThis.confirm` and `confirm('...')` |
+| `prompt-ui/no-confirm` | `window.confirm`, `globalThis.confirm` and `confirm('...')` unless the file has its own `confirm` |
 
 An own control that is not an action button keeps its `<button>` with a reason:
 `{/* biome-ignore lint/plugin: selectable card, not an action */}`.

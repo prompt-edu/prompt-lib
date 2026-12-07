@@ -22,6 +22,7 @@ export const Bad = ({ saving, cn }: { saving: boolean; cn: (...c: string[]) => s
     <Button className='bg-red-600' /> {/* expect: prompt-ui/button-color */}
     <Button size='icon' /> {/* expect: prompt-ui/icon-button-label */}
     <Button size='icon-sm' className='focus:not-sr-only'><Trash2 /></Button> {/* expect: prompt-ui/icon-button-label */}
+    <Button><Save className='w-1/2' />Save</Button> {/* expect: prompt-ui/icon-size */}
   </div>
 )
 

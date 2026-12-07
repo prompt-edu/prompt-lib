@@ -17,6 +17,7 @@ export const Good = ({ status, props, secondary }: { status: 'idle'; props: obje
     <Button variant={secondary ? 'outline' : 'default'}>Toggle</Button>
     <Button variant='ghost'><Avatar className='h-6 w-6' />Profile</Button>
     <Button variant='outline'><ArrowLeft />Back<ChevronDown /></Button>
+    <Button><Save data-testid='animate-spin-target' />Save</Button>
     {/* biome-ignore lint/plugin: selectable card, not an action */}
     <button type='button'>Card</button>
   </div>
@@ -24,3 +25,4 @@ export const Good = ({ status, props, secondary }: { status: 'idle'; props: obje
 
 export const confirm = (id: string) => id.length > 0
 export const check = (id: string) => confirm(id)
+export const checkRow = () => confirm('row-1')

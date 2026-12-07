@@ -20,7 +20,8 @@ Inspect the diff (`git diff`, `git diff --staged`, or the PR) and the touched fi
   `./node_modules/@tumaet/prompt-ui-components/biome/prompt-ui.grit`. A project switches it on in
   the PR that cleans it up, so until then the line is missing: say so once (should-fix) and check
   the changed lines against the rules in the README section "Checks" by hand. prompt-lib itself
-  does not load it, so review its components against section 2 by hand and add section 3.
+  does not load it, so check its components that use `Button` against the README section "Checks"
+  and section 2 by hand, and add section 3.
 - Every `prompt-ui/*` finding is blocking: it fails CI, or will once the project loads the plugin.
 - A `biome-ignore lint/plugin` needs a reason that holds: an own control such as a selectable card or a
   dropzone, never an action button.
@@ -31,14 +32,16 @@ Inspect the diff (`git diff`, `git diff --staged`, or the PR) and the touched fi
 2. **One primary action** (should-fix): at most one `default` (or `destructive`, `brand`) button per
    page, card and dialog. Secondary actions sit left, the primary action right (nit).
 3. **Icon-only buttons the plugin misses** (blocking): a button with only an icon and `size='sm'` or
-   the default size. It needs `size='icon'` or `'icon-sm'` and a name: `aria-label`,
-   `aria-labelledby` or `sr-only` text. Every icon-only button also needs a `Tooltip` with the same
-   text, which the plugin does not check (should-fix). In a row the name says which row (should-fix).
+   the default size, or with spread props (`{...props}`), which the plugin skips. It needs
+   `size='icon'` or `'icon-sm'` and a name: `aria-label`, `aria-labelledby` or `sr-only` text. Every
+   icon-only button also needs a `Tooltip` with the same text, which the plugin does not check
+   (should-fix). In a row the name says which row (should-fix).
 4. **Save feedback** (should-fix): saving and submitting use `status={mutation.status}`. No label
    swaps like "Saving...". No success toast when the view stays; the error toast with the reason
    stays. A success toast is fine when a dialog closes after saving. `status` is passed from the
    first render on (`'idle'` is fine), never switched on only while saving: the button reserves the
-   width of its widest state, and it can only do that while it knows it has a status.
+   width of its widest state, and it can only do that while it knows it has a status. `asChild`
+   ignores `status`, so a save or submit button does not use `asChild`.
 5. **Deleting** (blocking): a persistent delete goes through `DeleteConfirmation`. Removing a row
    from an unsaved form does not need it. When the delete is a mutation, `DeleteConfirmation` gets
    `status={deleteMutation.status}` (should-fix).
