@@ -18,10 +18,7 @@
     },
     {
       "description": "No minimum age for the packages we maintain ourselves",
-      "matchPackageNames": [
-        "@tumaet/prompt-shared-state",
-        "prompt-edu/.github"
-      ],
+      "matchPackageNames": ["@tumaet/prompt-shared-state", "prompt-edu/.github"],
       "minimumReleaseAge": "0 days"
     }
   ]
