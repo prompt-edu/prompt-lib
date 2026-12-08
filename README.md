@@ -112,7 +112,9 @@ closes after saving keeps its success toast, because the button is gone with it.
 
 `DeleteConfirmation` takes the same `status`, usually `deleteMutation.status`. With it, the dialog
 stays open while deleting, shows the result on its Delete button and closes on success; on error it
-stays open for a retry. Without it, the dialog closes as soon as Delete is clicked.
+stays open for a retry. Without it, the dialog closes as soon as Delete is clicked. When one
+mutation serves every row, a delete that still runs blocks Delete in the next dialog too, but only
+the delete started in a dialog shows its result there and closes it.
 
 ### Checks
 

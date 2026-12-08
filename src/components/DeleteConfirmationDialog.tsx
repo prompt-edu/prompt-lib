@@ -20,6 +20,8 @@ interface DeleteConfirmationProps {
   /**
    * Status of the delete mutation. With it, the dialog stays open while deleting, shows the result
    * on the Delete button and closes on success. Without it, the dialog closes right away.
+   * A pending delete blocks Delete even when this dialog did not start it, such as one mutation
+   * serving every row, but only a delete started here shows its result and closes the dialog.
    */
   status?: ButtonStatus
 }
@@ -47,8 +49,6 @@ export const DeleteConfirmation = ({
 
   useEffect(() => {
     if (run === 'clicked' && status !== statusAtClick.current) setRun('running')
-    // A pending delete is never stale: after Cancel and reopening, the dialog takes it up again.
-    if (run === 'idle' && status === 'pending') setRun('running')
     if (run === 'running' && status === 'success') {
       setRun('idle')
       setOpen(false)
@@ -91,7 +91,7 @@ export const DeleteConfirmation = ({
           </AlertDialogCancel>
           <Button
             variant='destructive'
-            // A pending delete is never stale, so it also shows after the dialog was reopened.
+            // A pending delete is never stale: it blocks Delete even if another dialog started it.
             status={
               status === undefined
                 ? undefined

@@ -143,7 +143,9 @@ describe('Button status', () => {
           <span className='sr-only'>Delete</span>
         </Button>,
       )
-      expect(screen.getByRole('button', { name: 'Delete' })).toBeDefined()
+      const button = screen.getByRole('button', { name: 'Delete' })
+      // Only the current state shows, whatever the content is.
+      expect(visibleLayers(button)).toHaveLength(1)
       cleanup()
     }
   })

@@ -94,20 +94,22 @@ describe('DeleteConfirmation', () => {
     rerender('pending')
   }
 
-  it('shows a failure of a delete that still ran when the dialog was reopened', () => {
-    const { rerender } = setup('idle')
-    cancelAndReopen(rerender)
-    expect(screen.getByRole('button', { name: 'Delete' }).getAttribute('aria-busy')).toBe('true')
-    rerender('error')
-    expect(screen.getByRole('button', { name: 'Failed' })).toBeDefined()
-  })
-
-  it('closes on success of a delete that still ran when the dialog was reopened', () => {
+  // One mutation often serves every row, so the reopened dialog may be for another item.
+  it('blocks Delete while an earlier delete still runs, without taking up its result', () => {
     const { setOpen, rerender } = setup('idle')
     cancelAndReopen(rerender)
+    expect(screen.getByRole('button', { name: 'Delete' }).getAttribute('aria-busy')).toBe('true')
     setOpen.mockClear()
     rerender('success')
-    expect(setOpen).toHaveBeenCalledWith(false)
+    expect(setOpen).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Delete' }).getAttribute('aria-busy')).toBeNull()
+  })
+
+  it('does not show the failure of an earlier delete after reopening', () => {
+    const { rerender } = setup('idle')
+    cancelAndReopen(rerender)
+    rerender('error')
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeDefined()
   })
 
   it('cancels', () => {

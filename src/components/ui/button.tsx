@@ -138,12 +138,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         }}
       >
         <span className='grid'>
-          {/* An icon-only button keeps its sr-only name, only its icon gives way to the feedback. */}
+          {/* A visible child shows in a hidden parent, so icon-only keeps its sr-only name. */}
           <span
             aria-hidden={(settled && !iconOnly) || undefined}
             className={cn(
               layer,
-              settled && (iconOnly ? '[&>svg]:invisible' : 'invisible'),
+              settled && (iconOnly ? 'invisible [&_.sr-only]:visible' : 'invisible'),
               pending
                 ? '[&>svg[data-button-status]+svg]:hidden'
                 : '[&:not(:has(>svg:not([data-button-status])))]:px-3',
