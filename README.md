@@ -94,7 +94,7 @@ const mutation = useMutation({
 |---|---|---|
 | `idle` | children | normal |
 | `pending` | spinner instead of the leading icon, text stays | blocks clicks, keeps focus, `aria-busy` |
-| `success` | check and `successLabel` ("Saved") | back to idle after 2 s |
+| `success` | check and `successLabel` ("Done") | back to idle after 2 s |
 | `error` | alert icon and `errorLabel` ("Retry"), destructive colors | until `status` changes; a click retries |
 
 The width never changes: all states sit in the same grid cell and only the current one is visible,
@@ -103,6 +103,9 @@ side free for the spinner. The spinner replaces the leading icon and a trailing 
 only a trailing icon, the spinner shows in front and the icon waits. An icon-only button
 (`size='icon'`) shows only the state icon, and an `outline` button keeps its border when it turns red.
 Pass `status` from the first render on, even as `'idle'`, so the button starts at its final width.
+
+Both default labels fit every action, so creating, importing and sending need no labels of their
+own. Set `successLabel` or `errorLabel` only for a more exact word, such as "Sent".
 
 Pending sets `aria-disabled` instead of `disabled`: a disabled button drops the keyboard focus, so
 the user would lose their place. On error the button keeps naming what a click does (`errorLabel`),

@@ -44,7 +44,7 @@ describe('Button status', () => {
       unmount()
       return text
     })
-    for (const text of contents) expect(text).toEqual(['Save', 'Saved', 'Retry'])
+    for (const text of contents) expect(text).toEqual(['Save', 'Done', 'Retry'])
   })
 
   it('blocks clicks but keeps the focus while pending', () => {
@@ -96,8 +96,8 @@ describe('Button status', () => {
   it('shows the success label for 2 s, then the idle content again', () => {
     const { rerender } = render(<SaveButton status='idle' />)
     rerender(<SaveButton status='success' />)
-    expect(screen.getByRole('button', { name: 'Saved' })).toBeDefined()
-    expect(screen.getByText('Saved', { selector: '[aria-live]' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Done' })).toBeDefined()
+    expect(screen.getByText('Done', { selector: '[aria-live]' })).toBeDefined()
 
     act(() => vi.advanceTimersByTime(2000))
     expect(screen.getByRole('button', { name: 'Save' })).toBeDefined()
@@ -134,7 +134,7 @@ describe('Button status', () => {
     )
     const button = screen.getByRole('button', { name: 'Delete' })
     expect(layers(button).map((layer) => layer.textContent)).toEqual(['', '', ''])
-    expect(screen.getByText('Saved', { selector: '[aria-live]' })).toBeDefined()
+    expect(screen.getByText('Done', { selector: '[aria-live]' })).toBeDefined()
   })
 
   it('keeps the sr-only name of an icon-only button in every state', () => {

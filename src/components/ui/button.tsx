@@ -52,7 +52,7 @@ export interface ButtonProps
    * `error` shows `errorLabel` in red until the status changes. Ignored with `asChild`.
    */
   status?: ButtonStatus
-  /** Shown on `success`. Defaults to "Saved". */
+  /** Shown on `success`. Defaults to "Done", which fits every action. */
   successLabel?: string
   /** Shown on `error`, names what a click does. Defaults to "Retry". */
   errorLabel?: string
@@ -85,7 +85,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       size,
       asChild = false,
       status,
-      successLabel = 'Saved',
+      successLabel = 'Done',
       errorLabel = 'Retry',
       children,
       ...props
