@@ -7,6 +7,7 @@ import { confirm as askDialog } from './dialogs'
 export const Bad = ({ saving, cn }: { saving: boolean; cn: (...c: string[]) => string }) => (
   <div>
     <button type='button'>Raw</button> {/* expect: prompt-ui/raw-button */}
+    <button type='button' /> {/* expect: prompt-ui/raw-button */}
     <Button variant='secondary'>Secondary</Button> {/* expect: prompt-ui/no-secondary */}
     <Button size='icon'><Trash2 /></Button> {/* expect: prompt-ui/icon-button-label */}
     <Button size='icon-sm' variant='ghost'><Trash2 /></Button> {/* expect: prompt-ui/icon-button-label */}
@@ -29,5 +30,6 @@ export const Bad = ({ saving, cn }: { saving: boolean; cn: (...c: string[]) => s
 )
 
 export const ask = () => window.confirm('Delete?') // expect: prompt-ui/no-confirm
+export const askGlobal = () => globalThis.confirm('Delete?') // expect: prompt-ui/no-confirm
 export const askAgain = () => confirm(`Delete ${'all'}?`) // expect: prompt-ui/no-confirm
 export const askDialogAgain = () => askDialog('row-1')
