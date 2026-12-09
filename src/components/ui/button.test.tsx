@@ -128,7 +128,7 @@ describe('Button status', () => {
 
   it('shows only icons on icon-only sizes', () => {
     render(
-      <Button size='icon-sm' aria-label='Delete' status='success'>
+      <Button size='icon' aria-label='Delete' status='success'>
         <Trash2 />
       </Button>,
     )
@@ -140,7 +140,7 @@ describe('Button status', () => {
   it('keeps the sr-only name of an icon-only button in every state', () => {
     for (const status of statuses) {
       render(
-        <Button size='icon-sm' status={status}>
+        <Button size='icon' status={status}>
           <Trash2 />
           <span className='sr-only'>Delete</span>
         </Button>,
@@ -172,9 +172,8 @@ describe('Button status', () => {
 })
 
 describe('buttonVariants', () => {
-  it('has the PROMPT variants and sizes', () => {
+  it('has the PROMPT variants', () => {
     expect(buttonVariants({ variant: 'ghost-destructive' })).toContain('hover:text-destructive')
     expect(buttonVariants({ variant: 'brand' })).toContain('bg-brand')
-    expect(buttonVariants({ size: 'icon-sm' })).toContain('h-9 w-9')
   })
 })

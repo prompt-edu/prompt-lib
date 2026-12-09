@@ -7,13 +7,13 @@ export const Good = ({ status, props, secondary }: { status: 'idle'; props: obje
   <div>
     <Button status={status}><Save />Save</Button>
     <Button size='icon' aria-label='Delete'><Trash2 /></Button>
-    <Button size='icon-sm' variant='ghost-destructive' aria-labelledby='row-1'><Trash2 /></Button>
+    <Button size='icon' variant='ghost-destructive' aria-labelledby='row-1'><Trash2 /></Button>
     <Button size='icon' {...props}><Trash2 /></Button>
-    <Button size='icon-sm'><Trash2 /><span className='sr-only'>Delete</span></Button>
+    <Button size='icon'><Trash2 /><span className='sr-only'>Delete</span></Button>
     <Button variant='outline' className='w-full text-sm'>Cancel</Button>
     <Button variant='ghost'><Trash2 className='text-muted-foreground' />Remove</Button>
     <Button variant='outline'>More<ChevronDown className='ml-auto' /></Button>
-    <Button variant='brand' size='lg'>Apply now</Button>
+    <Button variant='brand'>Apply now</Button>
     <Button variant={secondary ? 'outline' : 'default'}>Toggle</Button>
     <Button variant='ghost'><Avatar className='h-6 w-6' />Profile</Button>
     <Button variant='outline'><ArrowLeft />Back<ChevronDown /></Button>

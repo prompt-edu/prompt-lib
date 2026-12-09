@@ -28,29 +28,31 @@ This section is the source of the conventions; the review skill and the Storyboo
 
 | Action | Variant and size |
 |---|---|
-| Save, submit | `default` (`sm` inside cards), with `status` |
+| Save, submit | `default`, with `status` |
 | Confirm in a dialog, such as an import | `default`, with `status` |
 | Cancel | `outline`, no icon, left of the primary action, stays usable while pending |
 | Back | `outline` with a leading `ArrowLeft`, never `default` |
 | Create in the page header | `default` with `Plus`, right in the header |
-| Add inside a form | `outline`, `sm`, with `Plus` |
-| Edit in a row | `ghost`, `icon-sm` |
-| Edit in a card, with text | `outline`, `sm` |
-| Delete in a row or card | `ghost-destructive`, `icon-sm`, opens `DeleteConfirmation` |
+| Add inside a form | `outline`, with `Plus` |
+| Edit in a row | `ghost`, `icon` |
+| Edit in a card, with text | `outline` |
+| Delete in a row or card | `ghost-destructive`, `icon`, opens `DeleteConfirmation` |
 | Delete in a danger zone | `destructive`, opens `DeleteConfirmation` |
 | Confirm a delete | `destructive` in `DeleteConfirmation`, with its `status` |
-| Export, download | `outline`; in a row `ghost`, `icon-sm` |
+| Export, download | `outline`; in a row `ghost`, `icon` |
 | Upload, import (opens the picker) | `outline` |
-| Paging | `outline`, `sm`, chevron leading for back, trailing for forward |
-| Close, clear | `ghost`, `icon-sm` |
+| Paging | `outline`, chevron leading for back, trailing for forward |
+| Close, clear | `ghost`, `icon` |
 | Logout | `ghost` |
 | Retry inside an error text | `link`, inline with `className='h-auto p-0'` |
 | Pick one of a few states, switch a view | `ToggleGroup`, not buttons |
-| Public entry (login, course landing) | `brand`, `lg` |
+| Public entry (login, course landing) | `brand` |
 
 Variants: `default`, `outline`, `ghost`, `ghost-destructive` (neutral, red on hover), `destructive`,
 `brand` (TUM blue), `link`. `secondary` stays for compatibility; PROMPT does not use it.
-Sizes: `default` (40 px), `sm` (36 px), `lg` (44 px), `icon` (40 x 40), `icon-sm` (36 x 36).
+Size: one height, 40 px, the height of `Input` and `Select`, so buttons line up with fields.
+Icon-only buttons use `size='icon'` (40 x 40); `ToggleGroup` keeps its default size too. `sm` and
+`lg` stay for compatibility; PROMPT does not use them.
 `brand` needs the `brand` color from `tailwind-config.js`. The tokens live in `src/index.css`; an
 app with its own token file copies `--brand`, `--brand-foreground` and `--destructive` (`#dc2626`
 in light and dark mode) from there.
@@ -64,7 +66,7 @@ Rules:
   external-link icon. No size or spacing classes: `Button` sizes icons to 16 px and spaces them
   with `gap-2`. Color classes such as `text-muted-foreground` and `ml-auto` for a trailing chevron
   are fine.
-- **Icon-only** buttons (`icon`, `icon-sm`) need a name, `aria-label`, `aria-labelledby` or
+- **Icon-only** buttons (`size='icon'`) need a name, `aria-label`, `aria-labelledby` or
   `sr-only` text, and a `Tooltip` with the same text. In a row the name says which row:
   "Delete Jane Doe".
 - **Row actions**: right-aligned; from three actions on, a menu behind `MoreHorizontal`.
@@ -98,8 +100,8 @@ const mutation = useMutation({
 The width never changes: all states sit in the same grid cell and only the current one is visible,
 so the button always has the width of its widest state. Content without an icon keeps 12 px on each
 side free for the spinner. The spinner replaces the leading icon and a trailing chevron stays; with
-only a trailing icon, the spinner shows in front and the icon waits. Icon-only sizes (`icon`,
-`icon-sm`) show only the state icon, and an `outline` button keeps its border when it turns red.
+only a trailing icon, the spinner shows in front and the icon waits. An icon-only button
+(`size='icon'`) shows only the state icon, and an `outline` button keeps its border when it turns red.
 Pass `status` from the first render on, even as `'idle'`, so the button starts at its final width.
 
 Pending sets `aria-disabled` instead of `disabled`: a disabled button drops the keyboard focus, so
@@ -137,7 +139,8 @@ enforces it with the rules of the installed library version:
 |---|---|
 | `prompt-ui/raw-button` | a raw `<button>` instead of `Button` |
 | `prompt-ui/icon-size` | `h-*`, `w-*`, `size-*` (also `sm:h-4`, `h-[18px]`, `w-1/2`), `mr-1`, `mr-2`, `ml-1`, `ml-2` on icons inside `Button` |
-| `prompt-ui/icon-button-label` | `size="icon"` or `"icon-sm"` without `aria-label`, `aria-labelledby` or `sr-only` text |
+| `prompt-ui/icon-button-label` | `size="icon"` without `aria-label`, `aria-labelledby` or `sr-only` text |
+| `prompt-ui/button-size` | `size="sm"` or `"lg"` on `Button` |
 | `prompt-ui/button-color` | color classes on `Button` |
 | `prompt-ui/button-status` | an own spinner inside `Button`: `Loader2`, `LoaderCircle` or a `className` with `animate-spin` |
 | `prompt-ui/no-secondary` | `variant="secondary"` |
@@ -151,13 +154,13 @@ The plugin reads syntax, not types, so it has limits:
 
 - `icon-size` only checks self-closing icons imported from `lucide-react`; other components such as
   an avatar keep their sizes.
-- `icon-button-label` treats any size expression with a quoted `'icon'` or `'icon-sm'` as
-  icon-only, so `size={compact ? 'icon' : 'sm'}` needs an `aria-label` too. That label does no harm
+- `icon-button-label` and `button-size` read any size expression with a quoted value, so
+  `size={compact ? 'icon' : 'default'}` counts as icon-only and needs an `aria-label` too. That label does no harm
   in the text case. Only text inside an element such as `<span className='sr-only'>` counts as a
   name.
 - `no-confirm` looks at the whole file, not at scopes: one own `confirm` silences every bare
   `confirm('...')` in that file. `window.confirm` always reports.
-- An icon-only button with `size='sm'` or the default size, the variant per action and one primary
+- An icon-only button at the default size, the variant per action and one primary
   action per view are left to the review skill.
 
 ### Review

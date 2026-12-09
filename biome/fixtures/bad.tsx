@@ -10,7 +10,7 @@ export const Bad = ({ saving, cn }: { saving: boolean; cn: (...c: string[]) => s
     <button type='button' /> {/* expect: prompt-ui/raw-button */}
     <Button variant='secondary'>Secondary</Button> {/* expect: prompt-ui/no-secondary */}
     <Button size='icon'><Trash2 /></Button> {/* expect: prompt-ui/icon-button-label */}
-    <Button size='icon-sm' variant='ghost'><Trash2 /></Button> {/* expect: prompt-ui/icon-button-label */}
+    <Button size='icon' variant='ghost'><Trash2 /></Button> {/* expect: prompt-ui/icon-button-label */}
     <Button><Save className='mr-2 h-4 w-4' />Save</Button> {/* expect: prompt-ui/icon-size */}
     <Button><ChevronDown className={cn('ml-1', 'size-4')} />More</Button> {/* expect: prompt-ui/icon-size */}
     <Button className='bg-red-600 text-white'>Delete</Button> {/* expect: prompt-ui/button-color */}
@@ -24,8 +24,13 @@ export const Bad = ({ saving, cn }: { saving: boolean; cn: (...c: string[]) => s
     <Button variant='secondary' /> {/* expect: prompt-ui/no-secondary */}
     <Button className='bg-red-600' /> {/* expect: prompt-ui/button-color */}
     <Button size='icon' /> {/* expect: prompt-ui/icon-button-label */}
-    <Button size='icon-sm' className='focus:not-sr-only'><Trash2 /></Button> {/* expect: prompt-ui/icon-button-label */}
+    <Button size='icon' className='focus:not-sr-only'><Trash2 /></Button> {/* expect: prompt-ui/icon-button-label */}
     <Button><Save className='w-1/2' />Save</Button> {/* expect: prompt-ui/icon-size */}
+    <Button size='sm'>Save</Button> {/* expect: prompt-ui/button-size */}
+    <Button variant='brand' size='lg' /> {/* expect: prompt-ui/button-size */}
+    <Button size={saving ? 'sm' : 'default'}>Save</Button> {/* expect: prompt-ui/button-size */}
+    <Button size='sm' className='bg-red-600'>Delete</Button> {/* expect: prompt-ui/button-size prompt-ui/button-color */}
+    <Button variant='secondary' className='text-white'>Details</Button> {/* expect: prompt-ui/no-secondary prompt-ui/button-color */}
   </div>
 )
 

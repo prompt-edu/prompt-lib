@@ -31,11 +31,10 @@ Inspect the diff (`git diff`, `git diff --staged`, or the PR) and the touched fi
 1. **Variant per action** (should-fix): each button matches its row in the README table "Buttons".
 2. **One primary action** (should-fix): at most one `default` (or `destructive`, `brand`) button per
    page, card and dialog. Secondary actions sit left, the primary action right (nit).
-3. **Icon-only buttons the plugin misses** (blocking): a button with only an icon and `size='sm'` or
-   the default size, or with spread props (`{...props}`), which the plugin skips. It needs
-   `size='icon'` or `'icon-sm'` and a name: `aria-label`, `aria-labelledby` or `sr-only` text. Every
-   icon-only button also needs a `Tooltip` with the same text, which the plugin does not check
-   (should-fix). In a row the name says which row (should-fix).
+3. **Icon-only buttons the plugin misses** (blocking): a button with only an icon at the default
+   size, or with spread props (`{...props}`), which the plugin skips. It needs `size='icon'` and a
+   name: `aria-label`, `aria-labelledby` or `sr-only` text. Every icon-only button also needs a
+   `Tooltip` with the same text, which the plugin does not check (should-fix). In a row the name says which row (should-fix).
 4. **Save feedback** (should-fix): saving and submitting use `status={mutation.status}`. No label
    swaps like "Saving...". No success toast when the view stays; the error toast with the reason
    stays. A success toast is fine when a dialog closes after saving. `status` is passed from the

@@ -23,10 +23,10 @@ const buttonVariants = cva(
       },
       size: {
         default: 'h-10 px-4 py-2',
+        // PROMPT uses default and icon only; sm and lg stay for older callers.
         sm: 'h-9 rounded-md px-3',
         lg: 'h-11 rounded-md px-8',
         icon: 'h-10 w-10',
-        'icon-sm': 'h-9 w-9',
       },
     },
     defaultVariants: {
@@ -73,8 +73,9 @@ function useShownStatus(status: ButtonStatus): ButtonStatus {
 }
 
 /**
- * The PROMPT button. Pick `variant` and `size` from the action (see the README table), put one icon
- * as a direct child in front of the text, and pass `status={mutation.status}` for async actions.
+ * The PROMPT button. Pick `variant` from the action (see the README table) and keep the default
+ * size, or `size='icon'` for an icon-only button. Put one icon as a direct child in front of the
+ * text, and pass `status={mutation.status}` for async actions.
  */
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -109,7 +110,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       )
     }
 
-    const iconOnly = size === 'icon' || size === 'icon-sm'
+    const iconOnly = size === 'icon'
     const pending = shown === 'pending'
     const settled = shown === 'success' || shown === 'error'
     const layer = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-2'

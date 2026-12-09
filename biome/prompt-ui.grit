@@ -3,6 +3,7 @@
 // Silence a single finding with a reason: biome-ignore lint/plugin: <why>
 // `any` (not `or`) so a node reports every rule it breaks, not just the first one.
 // Regex groups must be non-capturing, Grit binds capture groups as variables.
+// Each rule binds its own variable names: a name bound by one rule stays bound for the next rules.
 // icon-size only looks at icons imported from lucide-react, so other components keep their sizes.
 language js
 
@@ -16,7 +17,7 @@ any {
   JsxElement(opening_element=$opening) as $element where {
     $opening <: JsxOpeningElement(name=`Button`, attributes=$attributes),
     $attributes <: contains JsxAttribute(name=`size`, initializer=$size) where {
-      $size <: r"(?s).*[\x27\x22`]icon(?:-sm)?[\x27\x22`].*"
+      $size <: r"(?s).*[\x27\x22`]icon[\x27\x22`].*"
     },
     not $attributes <: contains JsxAttribute(name=r"aria-label(?:ledby)?"),
     not $attributes <: contains JsxSpreadAttribute(),
@@ -27,7 +28,7 @@ any {
     register_diagnostic(span=$opening, message="prompt-ui/icon-button-label: An icon-only Button needs a name: aria-label, aria-labelledby or sr-only text, plus a Tooltip with the same text.")
   },
   JsxSelfClosingElement(name=`Button`, attributes=$attributes) as $element where {
-    $attributes <: contains JsxAttribute(name=`size`, initializer=r"(?s).*[\x27\x22`]icon(?:-sm)?[\x27\x22`].*"),
+    $attributes <: contains JsxAttribute(name=`size`, initializer=r"(?s).*[\x27\x22`]icon[\x27\x22`].*"),
     not $attributes <: contains JsxAttribute(name=r"aria-label(?:ledby)?"),
     not $attributes <: contains JsxSpreadAttribute(),
     register_diagnostic(span=$element, message="prompt-ui/icon-button-label: An icon-only Button needs a name: aria-label, aria-labelledby or sr-only text, plus a Tooltip with the same text.")
@@ -36,9 +37,18 @@ any {
     JsxOpeningElement(name=`Button`, attributes=$attributes),
     JsxSelfClosingElement(name=`Button`, attributes=$attributes)
   } where {
-    $attributes <: contains JsxAttribute(name=`variant`, initializer=$variant) as $attribute where {
+    $attributes <: contains JsxAttribute(name=`variant`, initializer=$variant) as $variantAttribute where {
       $variant <: r"(?s).*[\x27\x22`]secondary[\x27\x22`].*",
-      register_diagnostic(span=$attribute, message="prompt-ui/no-secondary: PROMPT does not use the secondary variant. Use outline.")
+      register_diagnostic(span=$variantAttribute, message="prompt-ui/no-secondary: PROMPT does not use the secondary variant. Use outline.")
+    }
+  },
+  or {
+    JsxOpeningElement(name=`Button`, attributes=$attributes),
+    JsxSelfClosingElement(name=`Button`, attributes=$attributes)
+  } where {
+    $attributes <: contains JsxAttribute(name=`size`, initializer=$sizeValue) as $sizeAttribute where {
+      $sizeValue <: r"(?s).*[\x27\x22`](?:sm|lg)[\x27\x22`].*",
+      register_diagnostic(span=$sizeAttribute, message="prompt-ui/button-size: PROMPT buttons have one height, 40 px. Remove size, or use size='icon' for an icon-only button.")
     }
   },
   or {
