@@ -44,7 +44,7 @@ describe('Button status', () => {
       unmount()
       return text
     })
-    for (const text of contents) expect(text).toEqual(['Save', 'Saved', 'Failed'])
+    for (const text of contents) expect(text).toEqual(['Save', 'Saved', 'Retry'])
   })
 
   it('blocks clicks but keeps the focus while pending', () => {
@@ -107,7 +107,9 @@ describe('Button status', () => {
   it('keeps the error until the status changes and looks destructive', () => {
     const { rerender } = render(<SaveButton status='error' />)
     act(() => vi.advanceTimersByTime(5000))
-    const button = screen.getByRole('button', { name: 'Failed' })
+    // The button keeps naming an action; the live region says what happened.
+    const button = screen.getByRole('button', { name: 'Retry' })
+    expect(screen.getByText('Failed', { selector: '[aria-live]' })).toBeDefined()
     expect(button.className).toContain('bg-destructive')
     expect(button.hasAttribute('aria-disabled')).toBe(false)
 

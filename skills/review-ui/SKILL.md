@@ -41,7 +41,8 @@ Inspect the diff (`git diff`, `git diff --staged`, or the PR) and the touched fi
    stays. A success toast is fine when a dialog closes after saving. `status` is passed from the
    first render on (`'idle'` is fine), never switched on only while saving: the button reserves the
    width of its widest state, and it can only do that while it knows it has a status. `asChild`
-   ignores `status`, so a save or submit button does not use `asChild`.
+   ignores `status`, so a save or submit button does not use `asChild`. A dialog whose button has
+   `status` calls `mutation.reset()` when it closes, or it reopens with the old result.
 5. **Deleting** (blocking): a persistent delete goes through `DeleteConfirmation`. Removing a row
    from an unsaved form does not need it. When the delete is a mutation, `DeleteConfirmation` gets
    `status={deleteMutation.status}` (should-fix).

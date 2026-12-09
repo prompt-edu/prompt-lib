@@ -54,7 +54,7 @@ export interface ButtonProps
   status?: ButtonStatus
   /** Shown on `success`. Defaults to "Saved". */
   successLabel?: string
-  /** Shown on `error`. Defaults to "Failed". */
+  /** Shown on `error`, names what a click does. Defaults to "Retry". */
   errorLabel?: string
 }
 
@@ -85,7 +85,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       asChild = false,
       status,
       successLabel = 'Saved',
-      errorLabel = 'Failed',
+      errorLabel = 'Retry',
       children,
       ...props
     },
@@ -177,8 +177,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <>
         {button}
+        {/* The button names the action, the announcement says what happened. */}
         <span aria-live='polite' className='sr-only'>
-          {shown === 'success' ? successLabel : shown === 'error' ? errorLabel : ''}
+          {shown === 'success' ? successLabel : shown === 'error' ? 'Failed' : ''}
         </span>
       </>
     )

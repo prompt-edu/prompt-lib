@@ -93,7 +93,7 @@ const mutation = useMutation({
 | `idle` | children | normal |
 | `pending` | spinner instead of the leading icon, text stays | blocks clicks, keeps focus, `aria-busy` |
 | `success` | check and `successLabel` ("Saved") | back to idle after 2 s |
-| `error` | alert icon and `errorLabel` ("Failed"), destructive colors | until `status` changes; a click retries |
+| `error` | alert icon and `errorLabel` ("Retry"), destructive colors | until `status` changes; a click retries |
 
 The width never changes: all states sit in the same grid cell and only the current one is visible,
 so the button always has the width of its widest state. Content without an icon keeps 12 px on each
@@ -103,12 +103,17 @@ only a trailing icon, the spinner shows in front and the icon waits. Icon-only s
 Pass `status` from the first render on, even as `'idle'`, so the button starts at its final width.
 
 Pending sets `aria-disabled` instead of `disabled`: a disabled button drops the keyboard focus, so
-the user would lose their place. An `aria-live` region next to the button announces `successLabel`
-and `errorLabel`. Without a mutation, pass `status={isUploading ? 'pending' : 'idle'}`. `asChild`
-ignores `status`. The type is exported as `ButtonStatus`.
+the user would lose their place. On error the button keeps naming what a click does (`errorLabel`),
+and an `aria-live` region next to it announces "Failed"; on success it announces `successLabel`.
+That region is a sibling of the button, so a container that spaces its children with `space-x-*`
+also spaces it: use `gap-*` there, as the dialog footers do. Without a mutation, pass
+`status={isUploading ? 'pending' : 'idle'}`. `asChild` ignores `status`. The type is exported as
+`ButtonStatus`.
 
 Skip the success toast when the view stays; keep the error toast with the reason. A dialog that
-closes after saving keeps its success toast, because the button is gone with it.
+closes after saving keeps its success toast, because the button is gone with it. The mutation lives
+in the parent, so its status outlives the dialog: call `mutation.reset()` when such a dialog closes,
+or it opens again showing the old result. `DeleteConfirmation` handles that itself.
 
 `DeleteConfirmation` takes the same `status`, usually `deleteMutation.status`. With it, the dialog
 stays open while deleting, shows the result on its Delete button and closes on success; on error it

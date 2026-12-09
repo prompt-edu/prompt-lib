@@ -56,7 +56,7 @@ describe('DeleteConfirmation', () => {
     const { setOpen, rerender } = setup('idle')
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     rerender('error')
-    expect(screen.getByRole('button', { name: 'Failed' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeDefined()
     expect(setOpen).not.toHaveBeenCalled()
   })
 
