@@ -1,0 +1,98 @@
+// PROMPT button conventions as a Biome plugin.
+// Projects load it with "plugins": ["./node_modules/@tumaet/prompt-ui-components/biome/prompt-ui.grit"].
+// Silence a single finding with a reason: biome-ignore lint/plugin: <why>
+// `any` (not `or`) so a node reports every rule it breaks, not just the first one.
+// Regex groups must be non-capturing, Grit binds capture groups as variables.
+// Each rule binds its own variable names: a name bound by one rule stays bound for the next rules.
+// icon-size only looks at icons imported from lucide-react, so other components keep their sizes.
+language js
+
+any {
+  JsxOpeningElement(name=`button`) as $element where {
+    register_diagnostic(span=$element, message="prompt-ui/raw-button: Use Button from @tumaet/prompt-ui-components instead of a raw <button>. For an own control that is not an action, add biome-ignore lint/plugin with the reason.")
+  },
+  JsxSelfClosingElement(name=`button`) as $element where {
+    register_diagnostic(span=$element, message="prompt-ui/raw-button: Use Button from @tumaet/prompt-ui-components instead of a raw <button>. For an own control that is not an action, add biome-ignore lint/plugin with the reason.")
+  },
+  JsxElement(opening_element=$opening) as $element where {
+    $opening <: JsxOpeningElement(name=`Button`, attributes=$attributes),
+    $attributes <: contains JsxAttribute(name=`size`, initializer=$size) where {
+      $size <: r"(?s).*[\x27\x22`]icon[\x27\x22`].*"
+    },
+    not $attributes <: contains JsxAttribute(name=r"aria-label(?:ledby)?"),
+    not $attributes <: contains JsxSpreadAttribute(),
+    // Only sr-only text inside the button names it, such as <span className='sr-only'>Delete</span>.
+    not $element <: contains JsxElement(opening_element=JsxOpeningElement(name=r"[a-z][a-z0-9]*", attributes=$labelAttributes)) where {
+      $labelAttributes <: contains JsxAttribute(name=`className`, initializer=r"(?s).*(?:^|[\s\x27\x22`])sr-only(?:[\s\x27\x22`]|$).*")
+    },
+    register_diagnostic(span=$opening, message="prompt-ui/icon-button-label: An icon-only Button needs a name: aria-label, aria-labelledby or sr-only text, plus a Tooltip with the same text.")
+  },
+  JsxSelfClosingElement(name=`Button`, attributes=$attributes) as $element where {
+    $attributes <: contains JsxAttribute(name=`size`, initializer=r"(?s).*[\x27\x22`]icon[\x27\x22`].*"),
+    not $attributes <: contains JsxAttribute(name=r"aria-label(?:ledby)?"),
+    not $attributes <: contains JsxSpreadAttribute(),
+    register_diagnostic(span=$element, message="prompt-ui/icon-button-label: An icon-only Button needs a name: aria-label, aria-labelledby or sr-only text, plus a Tooltip with the same text.")
+  },
+  or {
+    JsxOpeningElement(name=`Button`, attributes=$attributes),
+    JsxSelfClosingElement(name=`Button`, attributes=$attributes)
+  } where {
+    $attributes <: contains JsxAttribute(name=`variant`, initializer=$variant) as $variantAttribute where {
+      $variant <: r"(?s).*[\x27\x22`]secondary[\x27\x22`].*",
+      register_diagnostic(span=$variantAttribute, message="prompt-ui/no-secondary: PROMPT does not use the secondary variant. Use outline.")
+    }
+  },
+  or {
+    JsxOpeningElement(name=`Button`, attributes=$attributes),
+    JsxSelfClosingElement(name=`Button`, attributes=$attributes)
+  } where {
+    $attributes <: contains JsxAttribute(name=`size`, initializer=$sizeValue) as $sizeAttribute where {
+      $sizeValue <: r"(?s).*[\x27\x22`](?:sm|lg)[\x27\x22`].*",
+      register_diagnostic(span=$sizeAttribute, message="prompt-ui/button-size: PROMPT buttons have one height, 40 px. Remove size, or use size='icon' for an icon-only button.")
+    }
+  },
+  or {
+    JsxOpeningElement(name=`Button`, attributes=$attributes),
+    JsxSelfClosingElement(name=`Button`, attributes=$attributes)
+  } where {
+    $attributes <: contains JsxAttribute(name=`className`, initializer=$classes) as $attribute where {
+      $classes <: r"(?s).*\b(?:bg|text|border)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|white|black|primary|secondary|destructive|muted|accent|brand)\b.*",
+      register_diagnostic(span=$attribute, message="prompt-ui/button-color: Do not color a Button with className. Pick the variant for the action: default, outline, ghost, ghost-destructive, destructive, brand or link.")
+    }
+  },
+  JsxSelfClosingElement(name=$icon, attributes=$attributes) where {
+    $icon <: r"[A-Z][A-Za-z0-9]*",
+    $icon <: within JsxElement(opening_element=JsxOpeningElement(name=`Button`)),
+    $program <: contains JsImport(import_clause=$clause) where {
+      $clause <: contains `"lucide-react"`,
+      $clause <: contains $icon
+    },
+    $attributes <: contains JsxAttribute(name=`className`, initializer=$classes) as $attribute where {
+      $classes <: r"(?s).*(?:^|[\s'\x22`:])(?:h|w|size)-(?:[0-9.]+(?:/[0-9]+)?|\[[^\]]*\]|full)(?:[\s'\x22`]|$).*|(?s).*(?:^|[\s'\x22`:])m[lr]-[12](?:[\s'\x22`]|$).*",
+      register_diagnostic(span=$attribute, message="prompt-ui/icon-size: Button sizes and spaces its icons. Remove h-*, w-*, size-*, mr-1/2 and ml-1/2 from the icon.")
+    }
+  },
+  JsxSelfClosingElement(name=$spinner, attributes=$attributes) as $element where {
+    $element <: within JsxElement(opening_element=JsxOpeningElement(name=`Button`)),
+    or {
+      $spinner <: r"Loader(?:2|Circle)?(?:Icon)?",
+      $attributes <: contains JsxAttribute(name=`className`, initializer=r"(?s).*animate-spin.*")
+    },
+    register_diagnostic(span=$element, message="prompt-ui/button-status: Do not build a spinner into Button. Pass status={mutation.status}, it shows pending, success and error.")
+  },
+  // A bare confirm() only counts with a text argument and when the file binds no own confirm
+  // (declaration, parameter, destructuring or the local name of an import).
+  // shortcut: one own confirm silences bare calls in the whole file, not only in its scope; GritQL
+  // in Biome has no scope lookup. Check by hand if a file mixes both.
+  JsCallExpression() as $call where {
+    or {
+      $call <: `window.confirm($message)`,
+      $call <: `globalThis.confirm($message)`,
+      $call <: JsCallExpression(callee=`confirm`, arguments=$arguments) where {
+        $arguments <: contains r"(?s)\s*\(\s*[\x27\x22`].*",
+        not $program <: contains JsIdentifierBinding() as $binding where { $binding <: r"confirm" }
+      }
+    },
+    register_diagnostic(span=$call, message="prompt-ui/no-confirm: Use DeleteConfirmation from @tumaet/prompt-ui-components instead of window.confirm.")
+  }
+}

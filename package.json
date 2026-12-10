@@ -20,7 +20,9 @@
     "tailwind",
     "tailwind-config.js",
     "src/index.css",
-    "src/components/minimal-tiptap/styles/index.css"
+    "src/components/minimal-tiptap/styles/index.css",
+    "biome/prompt-ui.grit",
+    "skills"
   ],
   "scripts": {
     "build:esm": "tsc --project tsconfig.json && tsc-alias",
@@ -108,11 +110,14 @@
     "@biomejs/biome": "2.6.8",
     "@semantic-release/git": "^11.0.1",
     "@tanstack/react-query": "^5.108.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@tumaet/prompt-shared-state": "1.5.1",
     "@types/file-saver": "^2.0.7",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "conventional-changelog-conventionalcommits": "^10.4.1",
+    "jsdom": "^31.0.1",
     "postcss-cli": "^12.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
