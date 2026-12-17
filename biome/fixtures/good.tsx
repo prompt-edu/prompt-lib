@@ -20,6 +20,12 @@ export const Good = ({ status, props, secondary }: { status: 'idle'; props: obje
     <Button><Save data-testid='animate-spin-target' />Save</Button>
     {/* biome-ignore lint/plugin: selectable card, not an action */}
     <button type='button'>Card</button>
+    <Button
+      // biome-ignore lint/plugin: on a Button over several lines the comment sits above the attribute
+      variant='secondary'
+    >
+      Legacy
+    </Button>
   </div>
 )
 

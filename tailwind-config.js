@@ -20,6 +20,7 @@ const config = {
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
+          text: 'hsl(var(--destructive-text))',
         },
         brand: {
           DEFAULT: 'hsl(var(--brand))',

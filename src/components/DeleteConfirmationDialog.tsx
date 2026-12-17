@@ -18,8 +18,8 @@ interface DeleteConfirmationProps {
   customWarning?: string
   onClick: (value: boolean) => void // returns true for delete, false for not delete
   /**
-   * Status of the delete mutation. With it, the dialog stays open while deleting, shows the result
-   * on the Delete button and closes on success. Without it, the dialog closes right away.
+   * Status of the delete mutation. With it, the dialog stays open while deleting and closes on
+   * success; on error it stays open and Delete becomes Retry. Without it, it closes right away.
    * A pending delete blocks Delete even when this dialog did not start it, such as one mutation
    * serving every row, but only a delete started here shows its result and closes the dialog.
    */
@@ -73,8 +73,7 @@ export const DeleteConfirmation = ({
     <AlertDialog open={isOpen} onOpenChange={setOpen}>
       <AlertDialogContent className='sm:max-w-[425px]'>
         <AlertDialogHeader>
-          {/* #dc2626 as text on a dark background has only 3.9:1, hence red-400 there. */}
-          <AlertDialogTitle className='flex items-center gap-2 text-destructive dark:text-red-400'>
+          <AlertDialogTitle className='flex items-center gap-2 text-destructive-text'>
             <AlertTriangle className='h-5 w-5' />
             Confirm Deletion
           </AlertDialogTitle>
@@ -99,7 +98,6 @@ export const DeleteConfirmation = ({
                   ? status
                   : 'idle'
             }
-            successLabel='Deleted'
             onClick={confirm}
           >
             Delete

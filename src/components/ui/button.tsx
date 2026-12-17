@@ -13,22 +13,51 @@ const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
+        // Deprecated: use outline. The plugin reports every use.
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
-        // #dc2626 as text on a dark background has only 3.9:1, hence red-400 there.
-        'ghost-destructive':
-          'hover:bg-destructive/10 hover:text-destructive dark:hover:text-red-400',
+        // destructive-text, not destructive: #dc2626 as text has 4.1:1 on the hover background and
+        // 3.9:1 in dark mode.
+        'ghost-destructive': 'hover:bg-destructive/10 hover:text-destructive-text',
         brand: 'bg-brand text-brand-foreground hover:bg-brand/90',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-10 px-4 py-2',
-        // PROMPT uses default and icon only; sm and lg stay for older callers.
+        // Deprecated: sm and lg. PROMPT has one height, the plugin reports every use.
         sm: 'h-9 rounded-md px-3',
         lg: 'h-11 rounded-md px-8',
         icon: 'h-10 w-10',
       },
+      status: {
+        idle: '',
+        // No pointer-events-none: the click would land on whatever is behind, such as the row.
+        pending: 'opacity-50',
+        success: '',
+        error: '',
+      },
     },
+    // An error keeps the weight of the button: solid variants turn solid red, quiet ones get red
+    // text, so a link in a sentence or a ghost button in a row does not become a red block.
+    compoundVariants: [
+      {
+        status: 'error',
+        variant: ['default', 'destructive', 'secondary', 'brand'],
+        class: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+      },
+      {
+        status: 'error',
+        variant: 'outline',
+        class:
+          'border-destructive text-destructive-text hover:bg-destructive/10 hover:text-destructive-text',
+      },
+      {
+        status: 'error',
+        variant: ['ghost', 'ghost-destructive'],
+        class: 'text-destructive-text hover:bg-destructive/10 hover:text-destructive-text',
+      },
+      { status: 'error', variant: 'link', class: 'text-destructive-text' },
+    ],
     defaultVariants: {
       variant: 'default',
       size: 'default',
@@ -43,28 +72,37 @@ const SUCCESS_DURATION_MS = 2000
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+    Omit<VariantProps<typeof buttonVariants>, 'status'> {
   asChild?: boolean
   /**
    * Feedback for the action this button starts, usually `mutation.status`. Pass it from the first
    * render on (`'idle'` is fine): the button reserves the width of its widest state.
    * `pending` blocks clicks and shows a spinner, `success` shows `successLabel` for 2 s,
-   * `error` shows `errorLabel` in red until the status changes. Ignored with `asChild`.
+   * `error` shows `errorLabel` in red until the status changes: a red surface on solid variants,
+   * red text on `outline`, `ghost`, `ghost-destructive` and `link`. Ignored with `asChild`.
+   * A button that mounts with `success` shows its idle content: it never saw that action.
    */
   status?: ButtonStatus
-  /** Shown on `success`. Defaults to "Done", which fits every action. */
+  /**
+   * Shown on `success`. Defaults to "Done", which fits every action. Keep it to one short word:
+   * the button is as wide as its longest label from the start. A longer message goes in a toast.
+   */
   successLabel?: string
-  /** Shown on `error`, names what a click does. Defaults to "Retry". */
+  /** Shown on `error`, names what a click does. Defaults to "Retry". One short word as well. */
   errorLabel?: string
 }
 
 // Success falls back to idle after a while, error stays until the caller changes the status.
+// A success the button mounts with is an old result (a tab or a row that shows again), so it
+// starts expired.
 function useShownStatus(status: ButtonStatus): ButtonStatus {
-  const [successExpired, setSuccessExpired] = React.useState(false)
+  const [successExpired, setSuccessExpired] = React.useState(status === 'success')
 
   React.useEffect(() => {
-    setSuccessExpired(false)
-    if (status !== 'success') return
+    if (status !== 'success') {
+      setSuccessExpired(false)
+      return
+    }
     const timer = setTimeout(() => setSuccessExpired(true), SUCCESS_DURATION_MS)
     return () => clearTimeout(timer)
   }, [status])
@@ -113,37 +151,40 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const iconOnly = size === 'icon'
     const pending = shown === 'pending'
     const settled = shown === 'success' || shown === 'error'
-    const layer = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-2'
+    const layer = 'col-start-1 row-start-1 flex items-center'
+    // The result stays centered with its own gap: justify-between would pull icon and label apart.
+    const resultLayer = `${layer} justify-center gap-2`
 
     // All states share one grid cell and only the current one is visible, so the button always
     // has the width of its widest state and never jumps. The spinner takes the place of the first
     // icon; without an icon of its own, the content keeps 12 px on each side free for it.
     // Pending uses aria-disabled instead of disabled, because a disabled button drops the focus.
+    // The grid fills the button and hands its gap and alignment on to the content, so `ml-auto`,
+    // `justify-between` and `gap-*` work as they do without `status`.
     const button = (
       <button
-        className={cn(
-          buttonVariants({ variant: shown === 'error' ? 'destructive' : variant, size, className }),
-          shown === 'error' && variant === 'outline' && 'border border-destructive',
-          pending && 'pointer-events-none opacity-50',
-        )}
+        className={cn(buttonVariants({ variant, size, status: shown, className }))}
         ref={ref}
         {...props}
         aria-disabled={pending || props['aria-disabled']}
         aria-busy={pending || props['aria-busy']}
         onClick={(event) => {
           if (pending) {
+            // The button swallows the click, a clickable row around it must not react either.
             event.preventDefault()
+            event.stopPropagation()
             return
           }
           props.onClick?.(event)
         }}
       >
-        <span className='grid'>
+        <span className='grid grow grid-cols-[1fr] [gap:inherit] [justify-content:inherit]'>
           {/* A visible child shows in a hidden parent, so icon-only keeps its sr-only name. */}
           <span
             aria-hidden={(settled && !iconOnly) || undefined}
             className={cn(
               layer,
+              '[gap:inherit] [justify-content:inherit]',
               settled && (iconOnly ? 'invisible [&_.sr-only]:visible' : 'invisible'),
               pending
                 ? '[&>svg[data-button-status]+svg]:hidden'
@@ -159,14 +200,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           </span>
           <span
             aria-hidden={shown !== 'success' || undefined}
-            className={cn(layer, shown !== 'success' && 'invisible')}
+            className={cn(resultLayer, shown !== 'success' && 'invisible')}
           >
             <Check aria-hidden='true' />
             {!iconOnly && successLabel}
           </span>
           <span
             aria-hidden={shown !== 'error' || undefined}
-            className={cn(layer, shown !== 'error' && 'invisible')}
+            className={cn(resultLayer, shown !== 'error' && 'invisible')}
           >
             <CircleAlert aria-hidden='true' />
             {!iconOnly && errorLabel}
@@ -175,13 +216,15 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       </button>
     )
 
+    // The announcement comes first: Tailwind 4's space-* and divide-* style every child but the
+    // last, so a sibling after the button would give a last button a margin it never had.
     return (
       <>
-        {button}
         {/* The button names the action, the announcement says what happened. */}
         <span aria-live='polite' className='sr-only'>
           {shown === 'success' ? successLabel : shown === 'error' ? 'Failed' : ''}
         </span>
+        {button}
       </>
     )
   },

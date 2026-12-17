@@ -26,6 +26,9 @@ export const Bad = ({ saving, cn }: { saving: boolean; cn: (...c: string[]) => s
     <Button size='icon' /> {/* expect: prompt-ui/icon-button-label */}
     <Button size='icon' className='focus:not-sr-only'><Trash2 /></Button> {/* expect: prompt-ui/icon-button-label */}
     <Button><Save className='w-1/2' />Save</Button> {/* expect: prompt-ui/icon-size */}
+    <Button><Save className='!h-5 !w-5' />Save</Button> {/* expect: prompt-ui/icon-size */}
+    <Button><Save className='size-5!' />Save</Button> {/* expect: prompt-ui/icon-size */}
+    <Button><Save className='sm:!mr-2' />Save</Button> {/* expect: prompt-ui/icon-size */}
     <Button size='sm'>Save</Button> {/* expect: prompt-ui/button-size */}
     <Button variant='brand' size='lg' /> {/* expect: prompt-ui/button-size */}
     <Button size={saving ? 'sm' : 'default'}>Save</Button> {/* expect: prompt-ui/button-size */}

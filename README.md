@@ -24,7 +24,7 @@ For shared state primitives and shared TypeScript interfaces, use [`@tumaet/prom
 ## Buttons
 
 Every button in PROMPT uses `Button` and picks its look from the action, never from `className`.
-This section is the source of the conventions; the review skill and the Storybook point here.
+This section is the source of the conventions; the review skill points here.
 
 | Action | Variant and size |
 |---|---|
@@ -49,13 +49,17 @@ This section is the source of the conventions; the review skill and the Storyboo
 | Public entry (login, course landing) | `brand` |
 
 Variants: `default`, `outline`, `ghost`, `ghost-destructive` (neutral, red on hover), `destructive`,
-`brand` (TUM blue), `link`. `secondary` stays for compatibility; PROMPT does not use it.
+`brand` (TUM blue), `link`. `secondary` is deprecated: use `outline`.
 Size: one height, 40 px, the height of `Input` and `Select`, so buttons line up with fields.
 Icon-only buttons use `size='icon'` (40 x 40); `ToggleGroup` keeps its default size too. `sm` and
-`lg` stay for compatibility; PROMPT does not use them.
-`brand` needs the `brand` color from `tailwind-config.js`. The tokens live in `src/index.css`; an
-app with its own token file copies `--brand`, `--brand-foreground` and `--destructive` (`#dc2626`
-in light and dark mode) from there.
+`lg` are deprecated too. Deprecated values still work for older callers, the plugin reports every
+use, and a later major version removes them.
+`brand` needs the `brand` color from `tailwind-config.js`. The tokens live in `src/index.css`. An
+app with its own token file has to copy `--brand`, `--brand-foreground`, `--destructive`
+(`#dc2626` in light and dark mode) and `--destructive-text` (red for text: `#b91c1c` in light,
+`#f87171` in dark mode) from there when it upgrades: `DeleteConfirmation` now takes its red from
+`--destructive`, and on the old, lighter red white text has only 3.6:1 contrast. Without
+`--destructive-text`, red text such as the title of an error toast stays in the neutral text color.
 
 Rules:
 
@@ -80,8 +84,14 @@ Rules:
 ```tsx
 const mutation = useMutation({
   mutationFn: save,
-  onError: (error) =>
-    toast({ variant: 'destructive', title: 'Could not save', description: error.message }),
+  // The reason comes from the server. With axios, error.message only says
+  // "Request failed with status code 409".
+  onError: (error: AxiosError<{ error?: string }>) =>
+    toast({
+      variant: 'destructive',
+      title: 'Could not save',
+      description: error.response?.data?.error ?? 'Please try again later',
+    }),
 })
 
 <Button status={mutation.status} onClick={() => mutation.mutate(values)}>
@@ -95,34 +105,44 @@ const mutation = useMutation({
 | `idle` | children | normal |
 | `pending` | spinner instead of the leading icon, text stays | blocks clicks, keeps focus, `aria-busy` |
 | `success` | check and `successLabel` ("Done") | back to idle after 2 s |
-| `error` | alert icon and `errorLabel` ("Retry"), destructive colors | until `status` changes; a click retries |
+| `error` | alert icon and `errorLabel` ("Retry") in red | until `status` changes; a click retries |
 
 The width never changes: all states sit in the same grid cell and only the current one is visible,
 so the button always has the width of its widest state. Content without an icon keeps 12 px on each
 side free for the spinner. The spinner replaces the leading icon and a trailing chevron stays; with
 only a trailing icon, the spinner shows in front and the icon waits. An icon-only button
-(`size='icon'`) shows only the state icon, and an `outline` button keeps its border when it turns red.
+(`size='icon'`) shows only the state icon. An error keeps the weight of the button: `default`,
+`brand` and `destructive` turn solid red, while `outline` (with a red border), `ghost`,
+`ghost-destructive` and `link` only get red text.
 Pass `status` from the first render on, even as `'idle'`, so the button starts at its final width.
 
 Both default labels fit every action, so creating, importing and sending need no labels of their
-own. Set `successLabel` or `errorLabel` only for a more exact word, such as "Sent".
+own. Set `successLabel` or `errorLabel` only for a more exact word, such as "Sent". Keep it to one
+short word: the button is as wide as its longest label from the start, so "Invitation sent" makes a
+"Send" button about 60 px wider. A longer message belongs in a toast.
 
 Pending sets `aria-disabled` instead of `disabled`: a disabled button drops the keyboard focus, so
 the user would lose their place. On error the button keeps naming what a click does (`errorLabel`),
 and an `aria-live` region next to it announces "Failed"; on success it announces `successLabel`.
-That region is a sibling of the button, so a container that spaces its children with `space-x-*`
-also spaces it: use `gap-*` there, as the dialog footers do. Without a mutation, pass
+That region is a sibling in front of the button. Tailwind 4's `space-*` and `divide-*` style every
+child but the last, so the spacing stays as it is without `status`; only a rule that counts
+children, such as `first:`, now sees the region first. A pending button swallows its click, so a
+clickable row around it does not react either. Without a mutation, pass
 `status={isUploading ? 'pending' : 'idle'}`. `asChild` ignores `status`. The type is exported as
 `ButtonStatus`.
 
-Skip the success toast when the view stays; keep the error toast with the reason. A dialog that
+Skip the success toast when the view stays; keep the error toast with the reason. That toast
+(`variant: 'destructive'`) is light with a red title, so the button stays the loud part. A dialog that
 closes after saving keeps its success toast, because the button is gone with it. The mutation lives
 in the parent, so its status outlives the dialog: call `mutation.reset()` when such a dialog closes,
-or it opens again showing the old result. `DeleteConfirmation` handles that itself.
+or it opens again showing the old result. `DeleteConfirmation` handles that itself. The same goes
+for any button that is not always rendered, such as one in a tab or an inline edit: when it shows
+again, it skips an old `success` by itself, but an old `error` stays red until `reset()`.
 
 `DeleteConfirmation` takes the same `status`, usually `deleteMutation.status`. With it, the dialog
-stays open while deleting, shows the result on its Delete button and closes on success; on error it
-stays open for a retry. Without it, the dialog closes as soon as Delete is clicked. When one
+stays open while deleting and closes on success; on error it stays open and its Delete button
+becomes Retry. The dialog is gone after a success, so a success toast is the caller's job, as for
+every dialog that closes. Without it, the dialog closes as soon as Delete is clicked. When one
 mutation serves every row, a delete that still runs blocks Delete in the next dialog too, but only
 the delete started in a dialog shows its result there and closes it.
 
@@ -141,16 +161,19 @@ enforces it with the rules of the installed library version:
 | Rule | Reports |
 |---|---|
 | `prompt-ui/raw-button` | a raw `<button>` instead of `Button` |
-| `prompt-ui/icon-size` | `h-*`, `w-*`, `size-*` (also `sm:h-4`, `h-[18px]`, `w-1/2`), `mr-1`, `mr-2`, `ml-1`, `ml-2` on icons inside `Button` |
+| `prompt-ui/icon-size` | `h-*`, `w-*`, `size-*` (also `sm:h-4`, `h-[18px]`, `w-1/2`, `!h-5`, `size-5!`), `mr-1`, `mr-2`, `ml-1`, `ml-2` on icons inside `Button` |
 | `prompt-ui/icon-button-label` | `size="icon"` without `aria-label`, `aria-labelledby` or `sr-only` text |
 | `prompt-ui/button-size` | `size="sm"` or `"lg"` on `Button` |
-| `prompt-ui/button-color` | color classes on `Button` |
+| `prompt-ui/button-color` | `bg-*`, `text-*` and `border-*` with a palette or token color on `Button` |
 | `prompt-ui/button-status` | an own spinner inside `Button`: `Loader2`, `LoaderCircle` or a `className` with `animate-spin` |
 | `prompt-ui/no-secondary` | `variant="secondary"` |
 | `prompt-ui/no-confirm` | `window.confirm`, `globalThis.confirm` and `confirm('...')` unless the file has its own `confirm` |
 
 An own control that is not an action button keeps its `<button>` with a reason:
 `{/* biome-ignore lint/plugin: selectable card, not an action */}`.
+The comment silences the line below it. `icon-size`, `button-size`, `button-color` and
+`no-secondary` report the attribute, so on a `Button` that spans several lines the comment goes
+right above that attribute, as `// biome-ignore lint/plugin: <reason>`.
 Nested `biome.json` files that extend the root config inherit the plugin.
 
 The plugin reads syntax, not types, so it has limits:
@@ -161,6 +184,8 @@ The plugin reads syntax, not types, so it has limits:
   `size={compact ? 'icon' : 'default'}` counts as icon-only and needs an `aria-label` too. That label does no harm
   in the text case. Only text inside an element such as `<span className='sr-only'>` counts as a
   name.
+- `button-color` knows the palette and token names, such as `bg-red-600` and `text-destructive`.
+  Arbitrary values (`bg-[#dc2626]`), other tokens (`bg-background`), gradients and `ring-*` pass.
 - `no-confirm` looks at the whole file, not at scopes: one own `confirm` silences every bare
   `confirm('...')` in that file. `window.confirm` always reports.
 - An icon-only button at the default size, the variant per action and one primary

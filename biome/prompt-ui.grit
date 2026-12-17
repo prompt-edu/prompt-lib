@@ -1,6 +1,7 @@
 // PROMPT button conventions as a Biome plugin.
 // Projects load it with "plugins": ["./node_modules/@tumaet/prompt-ui-components/biome/prompt-ui.grit"].
-// Silence a single finding with a reason: biome-ignore lint/plugin: <why>
+// Silence a single finding with a reason: biome-ignore lint/plugin: <why>, on the line above the
+// finding. A rule that reports an attribute needs the comment above that attribute.
 // `any` (not `or`) so a node reports every rule it breaks, not just the first one.
 // Regex groups must be non-capturing, Grit binds capture groups as variables.
 // Each rule binds its own variable names: a name bound by one rule stays bound for the next rules.
@@ -68,7 +69,7 @@ any {
       $clause <: contains $icon
     },
     $attributes <: contains JsxAttribute(name=`className`, initializer=$classes) as $attribute where {
-      $classes <: r"(?s).*(?:^|[\s'\x22`:])(?:h|w|size)-(?:[0-9.]+(?:/[0-9]+)?|\[[^\]]*\]|full)(?:[\s'\x22`]|$).*|(?s).*(?:^|[\s'\x22`:])m[lr]-[12](?:[\s'\x22`]|$).*",
+      $classes <: r"(?s).*(?:^|[\s'\x22`:])!?(?:h|w|size)-(?:[0-9.]+(?:/[0-9]+)?|\[[^\]]*\]|full)!?(?:[\s'\x22`]|$).*|(?s).*(?:^|[\s'\x22`:])!?m[lr]-[12]!?(?:[\s'\x22`]|$).*",
       register_diagnostic(span=$attribute, message="prompt-ui/icon-size: Button sizes and spaces its icons. Remove h-*, w-*, size-*, mr-1/2 and ml-1/2 from the icon.")
     }
   },

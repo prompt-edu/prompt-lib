@@ -20,6 +20,7 @@
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 72.2% 50.6%;
     --destructive-foreground: 0 0% 98%;
+    --destructive-text: 0 73.7% 41.8%;
     --brand: 208 100% 37%;
     --brand-foreground: 0 0% 98%;
     --border: 240 5.9% 90%;
@@ -60,6 +61,7 @@
     --accent-foreground: 0 0% 98%;
     --destructive: 0 72.2% 50.6%;
     --destructive-foreground: 0 0% 98%;
+    --destructive-text: 0 90.6% 70.8%;
     --brand: 208 100% 37%;
     --brand-foreground: 0 0% 98%;
     --border: 240 3.7% 15.9%;
