@@ -1,3 +1,4 @@
+export * from './csvCell'
 export * from './demographics'
 export * from './formatFileSize'
 export * from './getCountries'
