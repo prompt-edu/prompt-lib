@@ -985,9 +985,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hookform/resolvers@npm:^7.0.12":
-  version: 7.0.16
-  resolution: "@hookform/resolvers@npm:7.0.16"
+"@hookform/resolvers@npm:^7.0.13":
+  version: 7.0.20
+  resolution: "@hookform/resolvers@npm:7.0.20"
   dependencies:
     "@standard-schema/utils": "npm:^0.3.0"
   peerDependencies:
@@ -1062,7 +1062,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10c0/4861b521a9e4442b3dc9e723ed7b8d04e9feeb34f4d1c259704744f0cc564c9b3d88579e18605b4d8081e9ce16e54c9991194577f650ce203905b9c1ead30efe
+  checksum: 10c0/e81d0ec1e8b918a042b2cf023e73353628e14c798a630171d7970adaf37ccea0c598384d89a73a24d387317a7c367186524ec90b24f9d3702577d91d13846429
   languageName: node
   linkType: hard
 
@@ -3620,7 +3620,7 @@ __metadata:
   resolution: "@tumaet/prompt-ui-components@workspace:."
   dependencies:
     "@biomejs/biome": "npm:2.6.10"
-    "@hookform/resolvers": "npm:^7.0.12"
+    "@hookform/resolvers": "npm:^7.0.13"
     "@radix-ui/react-accordion": "npm:^1.3.4"
     "@radix-ui/react-alert-dialog": "npm:^1.2.4"
     "@radix-ui/react-avatar": "npm:^1.3.4"
@@ -9191,10 +9191,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:^8.0.0":
-  version: 8.1.5
-  resolution: "tar@npm:8.1.5"
-  checksum: 10c0/82bb85f64fbf0669313030750f86dc94a59810e8a2c29509e57662d20157aaa3b8bcda23d051ec6584ac6f2f1ee63c5ab90f9f7637c50cfaab2109a906197116
+"tar@npm:^8.1.7":
+  version: 8.1.9
+  resolution: "tar@npm:8.1.9"
+  checksum: 10c0/93e9b51c1bf6ad6ab62b230a5684b173b018f5f89f17d2bc9859871145b0e1e2bc41a326be3e71777e91de490fe95507e70876cd18bfa983e622852312e193f3
   languageName: node
   linkType: hard
 
