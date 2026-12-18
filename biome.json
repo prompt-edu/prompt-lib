@@ -19,6 +19,7 @@
       "!**/dist",
       "!**/build",
       "!**/*.md",
+      "!biome/fixtures/**",
       "!src/components/ui/**",
       "!src/components/minimal-tiptap/**"
     ]
@@ -54,6 +55,7 @@
       "!**/node_modules/**",
       "!**/dist/**",
       "!**/build/**",
+      "!biome/fixtures/**",
       "!src/components/ui/**",
       "!src/components/minimal-tiptap/**"
     ]
