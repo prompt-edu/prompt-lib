@@ -3675,7 +3675,7 @@ __metadata:
     highlight.js: "npm:^11.12.0"
     i18n-iso-countries: "npm:^7.14.0"
     lowlight: "npm:^3.3.0"
-    lucide-react: "npm:^1.89.0"
+    lucide-react: "npm:^1.90.0"
     postcss: "npm:^8.5.34"
     postcss-cli: "npm:^12.0.0"
     postcss-preset-env: "npm:^11.6.3"
@@ -6556,16 +6556,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lucide-react@npm:^1.89.0":
-  version: 1.91.0
-  resolution: "lucide-react@npm:1.91.0"
+"lucide-react@npm:^1.90.0":
+  version: 1.94.0
+  resolution: "lucide-react@npm:1.94.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/1264d8f87142e97578658670c3fa025f0249860c9739788c1bb7c5db5b6aa80340b0b29255f76616ef1579bfbe28c47b2d20c73e27b6ddaa48e85d87c65582b3
+  checksum: 10c0/bc2b318c95e38ecde654872135d0b8826a343162134e2c65e3d799d9f9c364cff994484d232ceb9189bbab7514541fa081833c318f57cf83f17908e503166b10
   languageName: node
   linkType: hard
 

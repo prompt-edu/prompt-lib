@@ -84,7 +84,7 @@
     "highlight.js": "^11.12.0",
     "i18n-iso-countries": "^7.14.0",
     "lowlight": "^3.3.0",
-    "lucide-react": "^1.89.0",
+    "lucide-react": "^1.90.0",
     "postcss": "^8.5.34",
     "postcss-preset-env": "^11.6.3",
     "react-day-picker": "10.0.2",
