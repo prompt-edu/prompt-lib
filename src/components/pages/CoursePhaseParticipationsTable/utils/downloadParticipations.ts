@@ -6,6 +6,7 @@ import {
   type StudyDegree,
 } from '@tumaet/prompt-shared-state'
 import { saveAs } from 'file-saver'
+import { csvCell } from '@/lib/csvCell'
 import { getCountryName } from '@/lib/getCountries'
 import type { ExtraParticipantColumn } from '../table/participationRow'
 
@@ -77,34 +78,32 @@ export const downloadParticipations = (
         if (header in student) {
           const value = student[header]
           const toDisplayValue = headerValueDisplayMap[header]
-          return JSON.stringify(value && toDisplayValue ? toDisplayValue(value) : (value ?? ''))
+          return csvCell(value && toDisplayValue ? toDisplayValue(value) : (value ?? ''))
         } else if (header === 'passStatus') {
-          return JSON.stringify(row.passStatus ?? '')
+          return csvCell(row.passStatus ?? '')
         } else if (prevDataKeys.includes(header)) {
-          return JSON.stringify(row.prevData[header] ?? '')
+          return csvCell(row.prevData[header] ?? '')
         } else if (restrictedDataKeys.includes(header)) {
-          return JSON.stringify(row.restrictedData[header] ?? '')
+          return csvCell(row.restrictedData[header] ?? '')
         } else if (studentReadableDataKeys.includes(header)) {
-          return JSON.stringify(row.studentReadableData[header] ?? '')
+          return csvCell(row.studentReadableData[header] ?? '')
         } else if (header === 'courseParticipationID') {
-          return JSON.stringify(row.courseParticipationID ?? '')
+          return csvCell(row.courseParticipationID ?? '')
         } else {
           const matchingExtraColumn = extraColumns.find((col) => col.header === header)
           if (matchingExtraColumn) {
             const extraDataItem = matchingExtraColumn.extraData.find(
               (item) => item.courseParticipationID === row.courseParticipationID,
             )
-            return JSON.stringify(extraDataItem?.stringValue ?? '')
+            return csvCell(extraDataItem?.stringValue ?? '')
           }
-          return JSON.stringify('')
+          return csvCell('')
         }
       })
       .join(';')
   })
 
-  const stringifiedHeaders = csvHeaders.map((header) =>
-    JSON.stringify(headerDisplayMap[header] ?? header),
-  )
+  const stringifiedHeaders = csvHeaders.map((header) => csvCell(headerDisplayMap[header] ?? header))
 
   const csvContent = [stringifiedHeaders.join(';'), ...csvRows].join('\n')
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
