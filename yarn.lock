@@ -985,9 +985,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hookform/resolvers@npm:^7.0.13":
-  version: 7.0.20
-  resolution: "@hookform/resolvers@npm:7.0.20"
+"@hookform/resolvers@npm:^7.0.14":
+  version: 7.0.22
+  resolution: "@hookform/resolvers@npm:7.0.22"
   dependencies:
     "@standard-schema/utils": "npm:^0.3.0"
   peerDependencies:
@@ -1062,7 +1062,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10c0/e81d0ec1e8b918a042b2cf023e73353628e14c798a630171d7970adaf37ccea0c598384d89a73a24d387317a7c367186524ec90b24f9d3702577d91d13846429
+  checksum: 10c0/bfef000e4ce66366cf3f7d1c5c5f120d14be0c4017e8d479a9908bce1d1d0a999cf170c7a7b5ecf144acf3bf36ae90db9228b900ed7134e3a374883fcbd5f156
   languageName: node
   linkType: hard
 
@@ -3620,7 +3620,7 @@ __metadata:
   resolution: "@tumaet/prompt-ui-components@workspace:."
   dependencies:
     "@biomejs/biome": "npm:2.6.10"
-    "@hookform/resolvers": "npm:^7.0.13"
+    "@hookform/resolvers": "npm:^7.0.14"
     "@radix-ui/react-accordion": "npm:^1.3.4"
     "@radix-ui/react-alert-dialog": "npm:^1.2.4"
     "@radix-ui/react-avatar": "npm:^1.3.4"
@@ -3675,8 +3675,8 @@ __metadata:
     highlight.js: "npm:^11.12.0"
     i18n-iso-countries: "npm:^7.14.0"
     lowlight: "npm:^3.3.0"
-    lucide-react: "npm:^1.90.0"
-    postcss: "npm:^8.5.34"
+    lucide-react: "npm:^1.91.0"
+    postcss: "npm:^8.5.35"
     postcss-cli: "npm:^12.0.0"
     postcss-preset-env: "npm:^11.6.3"
     react: "npm:^19.3.1"
@@ -6556,7 +6556,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lucide-react@npm:^1.90.0":
+"lucide-react@npm:^1.91.0":
   version: 1.94.0
   resolution: "lucide-react@npm:1.94.0"
   peerDependencies:
@@ -7975,7 +7975,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss@npm:^8.5.34":
+"postcss@npm:^8.5.34, postcss@npm:^8.5.35":
   version: 8.5.35
   resolution: "postcss@npm:8.5.35"
   dependencies:
