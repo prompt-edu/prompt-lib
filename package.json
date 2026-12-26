@@ -106,7 +106,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@semantic-release/git": "^11.0.1",
+    "@semantic-release/git": "^12.0.0",
     "@tanstack/react-query": "^5.108.7",
     "@tumaet/prompt-shared-state": "1.5.1",
     "@types/file-saver": "^2.0.7",
@@ -117,7 +117,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
-    "semantic-release": "^25.0.9",
+    "semantic-release": "^26.0.3",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
