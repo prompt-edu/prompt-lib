@@ -122,7 +122,6 @@
     "vitest": "^5.1.2"
   },
   "resolutions": {
-    "tar": "^8.2.0",
     "conventional-changelog-writer": "^9.3.0"
   }
 }
