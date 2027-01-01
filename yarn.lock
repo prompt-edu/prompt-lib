@@ -992,9 +992,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hookform/resolvers@npm:^7.0.27":
-  version: 7.1.0
-  resolution: "@hookform/resolvers@npm:7.1.0"
+"@hookform/resolvers@npm:^7.0.29":
+  version: 7.1.2
+  resolution: "@hookform/resolvers@npm:7.1.2"
   dependencies:
     "@standard-schema/utils": "npm:^0.3.0"
   peerDependencies:
@@ -1069,7 +1069,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10c0/593f2c9f40ccbee4278760864a7f5fd427fa07e7b0def6cfbfa20cddc4a448b96bd71c4ab19bbd57272ab12eb1b1d77360171d954c88a260741157edbb28e40e
+  checksum: 10c0/8cb5bd1bcd6f0c99cee418a19559f64009433c405e87ff8a2e99d44278f3a6af3000e64a697615f3e3eb6956e5f011479c648449379490b2fe8bd9c5abdf0e4e
   languageName: node
   linkType: hard
 
@@ -1508,7 +1508,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-accordion@npm:^1.3.6":
+"@radix-ui/react-accordion@npm:^1.3.7":
   version: 1.3.8
   resolution: "@radix-ui/react-accordion@npm:1.3.8"
   dependencies:
@@ -1535,7 +1535,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-alert-dialog@npm:^1.2.6":
+"@radix-ui/react-alert-dialog@npm:^1.2.7":
   version: 1.2.8
   resolution: "@radix-ui/react-alert-dialog@npm:1.2.8"
   dependencies:
@@ -1577,7 +1577,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-avatar@npm:^1.3.5":
+"@radix-ui/react-avatar@npm:^1.3.6":
   version: 1.3.7
   resolution: "@radix-ui/react-avatar@npm:1.3.7"
   dependencies:
@@ -1601,7 +1601,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-checkbox@npm:^1.4.6":
+"@radix-ui/react-checkbox@npm:^1.4.7":
   version: 1.4.8
   resolution: "@radix-ui/react-checkbox@npm:1.4.8"
   dependencies:
@@ -1628,7 +1628,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-collapsible@npm:1.2.8, @radix-ui/react-collapsible@npm:^1.2.6":
+"@radix-ui/react-collapsible@npm:1.2.8, @radix-ui/react-collapsible@npm:^1.2.7":
   version: 1.2.8
   resolution: "@radix-ui/react-collapsible@npm:1.2.8"
   dependencies:
@@ -1729,7 +1729,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-dialog@npm:1.3.8, @radix-ui/react-dialog@npm:^1.3.6":
+"@radix-ui/react-dialog@npm:1.3.8, @radix-ui/react-dialog@npm:^1.3.7":
   version: 1.3.8
   resolution: "@radix-ui/react-dialog@npm:1.3.8"
   dependencies:
@@ -1853,7 +1853,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-dropdown-menu@npm:^2.3.1":
+"@radix-ui/react-dropdown-menu@npm:^2.3.2":
   version: 2.3.3
   resolution: "@radix-ui/react-dropdown-menu@npm:2.3.3"
   dependencies:
@@ -1979,7 +1979,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-label@npm:^2.1.21":
+"@radix-ui/react-label@npm:^2.1.22":
   version: 2.1.23
   resolution: "@radix-ui/react-label@npm:2.1.23"
   dependencies:
@@ -2033,7 +2033,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-popover@npm:^1.4.1":
+"@radix-ui/react-popover@npm:^1.5.0":
   version: 1.5.1
   resolution: "@radix-ui/react-popover@npm:1.5.1"
   dependencies:
@@ -2233,7 +2233,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-progress@npm:^1.2.5":
+"@radix-ui/react-progress@npm:^1.2.6":
   version: 1.2.7
   resolution: "@radix-ui/react-progress@npm:1.2.7"
   dependencies:
@@ -2253,7 +2253,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-radio-group@npm:^1.5.6":
+"@radix-ui/react-radio-group@npm:^1.5.7":
   version: 1.5.8
   resolution: "@radix-ui/react-radio-group@npm:1.5.8"
   dependencies:
@@ -2311,7 +2311,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-scroll-area@npm:^1.4.5":
+"@radix-ui/react-scroll-area@npm:^1.4.6":
   version: 1.4.7
   resolution: "@radix-ui/react-scroll-area@npm:1.4.7"
   dependencies:
@@ -2338,7 +2338,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-select@npm:^2.5.1":
+"@radix-ui/react-select@npm:^2.5.2":
   version: 2.5.3
   resolution: "@radix-ui/react-select@npm:2.5.3"
   dependencies:
@@ -2375,7 +2375,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-separator@npm:^1.2.4":
+"@radix-ui/react-separator@npm:^1.2.5":
   version: 1.2.6
   resolution: "@radix-ui/react-separator@npm:1.2.6"
   dependencies:
@@ -2424,7 +2424,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-slot@npm:1.5.6, @radix-ui/react-slot@npm:^1.5.4":
+"@radix-ui/react-slot@npm:1.5.6, @radix-ui/react-slot@npm:^1.5.5":
   version: 1.5.6
   resolution: "@radix-ui/react-slot@npm:1.5.6"
   dependencies:
@@ -2440,7 +2440,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-switch@npm:^1.4.6":
+"@radix-ui/react-switch@npm:^1.4.7":
   version: 1.4.8
   resolution: "@radix-ui/react-switch@npm:1.4.8"
   dependencies:
@@ -2466,7 +2466,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-tabs@npm:^1.2.6":
+"@radix-ui/react-tabs@npm:^1.2.7":
   version: 1.2.8
   resolution: "@radix-ui/react-tabs@npm:1.2.8"
   dependencies:
@@ -2492,7 +2492,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-toast@npm:^1.3.6":
+"@radix-ui/react-toast@npm:^1.3.7":
   version: 1.3.8
   resolution: "@radix-ui/react-toast@npm:1.3.8"
   dependencies:
@@ -2522,7 +2522,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-toggle-group@npm:^1.2.6":
+"@radix-ui/react-toggle-group@npm:^1.2.7":
   version: 1.2.8
   resolution: "@radix-ui/react-toggle-group@npm:1.2.8"
   dependencies:
@@ -2546,7 +2546,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-toggle@npm:1.2.7, @radix-ui/react-toggle@npm:^1.2.5":
+"@radix-ui/react-toggle@npm:1.2.7, @radix-ui/react-toggle@npm:^1.2.6":
   version: 1.2.7
   resolution: "@radix-ui/react-toggle@npm:1.2.7"
   dependencies:
@@ -2567,7 +2567,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-tooltip@npm:^1.5.1":
+"@radix-ui/react-tooltip@npm:^1.5.2":
   version: 1.5.3
   resolution: "@radix-ui/react-tooltip@npm:1.5.3"
   dependencies:
@@ -3171,7 +3171,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-query@npm:^5.108.9":
+"@tanstack/react-query@npm:^5.108.10":
   version: 5.109.0
   resolution: "@tanstack/react-query@npm:5.109.0"
   dependencies:
@@ -3203,7 +3203,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-table@npm:^9.3.7":
+"@tanstack/react-table@npm:^9.3.8":
   version: 9.3.8
   resolution: "@tanstack/react-table@npm:9.3.8"
   dependencies:
@@ -3644,31 +3644,31 @@ __metadata:
   resolution: "@tumaet/prompt-ui-components@workspace:."
   dependencies:
     "@biomejs/biome": "npm:2.6.12"
-    "@hookform/resolvers": "npm:^7.0.27"
-    "@radix-ui/react-accordion": "npm:^1.3.6"
-    "@radix-ui/react-alert-dialog": "npm:^1.2.6"
-    "@radix-ui/react-avatar": "npm:^1.3.5"
-    "@radix-ui/react-checkbox": "npm:^1.4.6"
-    "@radix-ui/react-collapsible": "npm:^1.2.6"
-    "@radix-ui/react-dialog": "npm:^1.3.6"
-    "@radix-ui/react-dropdown-menu": "npm:^2.3.1"
-    "@radix-ui/react-label": "npm:^2.1.21"
-    "@radix-ui/react-popover": "npm:^1.4.1"
-    "@radix-ui/react-progress": "npm:^1.2.5"
-    "@radix-ui/react-radio-group": "npm:^1.5.6"
-    "@radix-ui/react-scroll-area": "npm:^1.4.5"
-    "@radix-ui/react-select": "npm:^2.5.1"
-    "@radix-ui/react-separator": "npm:^1.2.4"
-    "@radix-ui/react-slot": "npm:^1.5.4"
-    "@radix-ui/react-switch": "npm:^1.4.6"
-    "@radix-ui/react-tabs": "npm:^1.2.6"
-    "@radix-ui/react-toast": "npm:^1.3.6"
-    "@radix-ui/react-toggle": "npm:^1.2.5"
-    "@radix-ui/react-toggle-group": "npm:^1.2.6"
-    "@radix-ui/react-tooltip": "npm:^1.5.1"
+    "@hookform/resolvers": "npm:^7.0.29"
+    "@radix-ui/react-accordion": "npm:^1.3.7"
+    "@radix-ui/react-alert-dialog": "npm:^1.2.7"
+    "@radix-ui/react-avatar": "npm:^1.3.6"
+    "@radix-ui/react-checkbox": "npm:^1.4.7"
+    "@radix-ui/react-collapsible": "npm:^1.2.7"
+    "@radix-ui/react-dialog": "npm:^1.3.7"
+    "@radix-ui/react-dropdown-menu": "npm:^2.3.2"
+    "@radix-ui/react-label": "npm:^2.1.22"
+    "@radix-ui/react-popover": "npm:^1.5.0"
+    "@radix-ui/react-progress": "npm:^1.2.6"
+    "@radix-ui/react-radio-group": "npm:^1.5.7"
+    "@radix-ui/react-scroll-area": "npm:^1.4.6"
+    "@radix-ui/react-select": "npm:^2.5.2"
+    "@radix-ui/react-separator": "npm:^1.2.5"
+    "@radix-ui/react-slot": "npm:^1.5.5"
+    "@radix-ui/react-switch": "npm:^1.4.7"
+    "@radix-ui/react-tabs": "npm:^1.2.7"
+    "@radix-ui/react-toast": "npm:^1.3.7"
+    "@radix-ui/react-toggle": "npm:^1.2.6"
+    "@radix-ui/react-toggle-group": "npm:^1.2.7"
+    "@radix-ui/react-tooltip": "npm:^1.5.2"
     "@semantic-release/git": "npm:^11.0.1"
-    "@tanstack/react-query": "npm:^5.108.9"
-    "@tanstack/react-table": "npm:^9.3.7"
+    "@tanstack/react-query": "npm:^5.108.10"
+    "@tanstack/react-table": "npm:^9.3.8"
     "@tiptap/core": "npm:3.35.3"
     "@tiptap/extension-bubble-menu": "npm:3.35.3"
     "@tiptap/extension-code-block": "npm:3.35.3"
@@ -3719,7 +3719,7 @@ __metadata:
     vite: "npm:^8.4.6"
     vitest: "npm:^5.1.2"
   peerDependencies:
-    "@tanstack/react-query": ^5.108.9
+    "@tanstack/react-query": ^5.108.10
     "@tumaet/prompt-shared-state": ^1.5.1
     react: ^19.3.1
     react-dom: ^19.3.1
@@ -9362,7 +9362,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:^8.2.0":
+"tar@npm:^8.2.1":
   version: 8.2.3
   resolution: "tar@npm:8.2.3"
   checksum: 10c0/a77d440c82e2bca987b5213d13d93cf631f8b907fc96acdc304d8ff0edb195ab37f042c891bd45f7fe9ce82c692c8ee04f2c7bdb9f370d47e70fbe827a3cc2aa
